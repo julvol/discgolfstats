@@ -11971,7 +11971,7 @@ td > .record-rank {
   z-index: 0;
   position: relative;
 }
-/* a pin: the outline says played (white) or not (black), the fill the weather of the
+/* a pin: the outline says played (black) or not (white), the fill the weather of the
    next 90 minutes in the colors of the 4-day weather */
 .course-map-pin {
   border-radius: 50%;
@@ -11979,7 +11979,7 @@ td > .record-rank {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.4);
   cursor: pointer;
 }
-.course-map-pin-unplayed {
+.course-map-pin-played {
   border-color: #212529;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
@@ -11992,11 +11992,11 @@ td > .record-rank {
   border-radius: 50%;
 }
 .course-map-legend-pin.course-map-pin-played {
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  border: 2px solid #212529;
 }
 .course-map-legend-pin.course-map-pin-unplayed {
-  border: 2px solid #212529;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
 .course-map-pin-unknown {
   background-color: #e9ecef;

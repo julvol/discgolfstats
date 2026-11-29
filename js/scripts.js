@@ -3657,7 +3657,7 @@ class StatsTable {
   }
 
   // Course map (open item #48) above the course list: a pin per course with coordinates.
-  // Its outline: white = played, black = never played. Its fill: the weather of the next
+  // Its outline: black = played, white = never played. Its fill: the weather of the next
   // 90 minutes in the colors of the 4-day weather (see setCoursePinWeather; light gray until
   // it is loaded). Tapping a pin opens that course and scrolls to it.
   // Tiles from OpenStreetMap (none offline: then only the pins).
