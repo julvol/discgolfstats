@@ -1,0 +1,1116 @@
+/* discgolfstats420: the overload on top of ../discgolfstats/css/styles.css.
+   Everything here is decoration. The colors that mean something keep their meaning
+   (under par cool, over par warmer the worse it is; gold, silver, bronze; the weather),
+   they are just louder. Texts stay on calm enough backgrounds to be readable.
+   With "reduce motion" switched on in the system, nothing moves (see the end). */
+
+:root {
+  --funky-pink: #ff2bd6;
+  --funky-lime: #b6ff00;
+  --funky-cyan: #00f0ff;
+  --funky-yellow: #ffe600;
+  --funky-orange: #ff7a00;
+  --funky-purple: #7b2cff;
+  --funky-deep: #2b0a57;
+  --funky-ink: #1a0633;
+  --funky-paper: #fffbe6;
+  --funky-rainbow: linear-gradient(
+    90deg,
+    #ff2bd6,
+    #ff7a00,
+    #ffe600,
+    #b6ff00,
+    #00f0ff,
+    #7b2cff,
+    #ff2bd6
+  );
+  /* a little disc as the mouse pointer */
+  --funky-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cellipse cx='14' cy='14' rx='12' ry='7' fill='%23ff2bd6' stroke='%231a0633' stroke-width='2'/%3E%3Cellipse cx='14' cy='12.5' rx='6' ry='3' fill='%23ffe600'/%3E%3C/svg%3E")
+    14 14;
+}
+
+html {
+  scroll-padding-top: calc(4.5rem + 26px); /* the ticker below the navigation */
+}
+
+body {
+  font-family: "Fredoka", "Comic Sans MS", system-ui, sans-serif;
+  background: var(--funky-deep);
+  cursor: var(--funky-cursor), auto;
+  overflow-x: hidden;
+}
+
+a,
+button,
+summary,
+[data-bs-toggle],
+.played-time-month,
+.activity-day[data-filter-date] {
+  cursor: var(--funky-cursor), pointer !important;
+}
+
+::selection {
+  background: var(--funky-lime);
+  color: var(--funky-ink);
+}
+
+/* a rainbow scrollbar */
+html {
+  scrollbar-color: var(--funky-pink) var(--funky-deep);
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--funky-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff2bd6, #ffe600, #00f0ff);
+  border-radius: 6px;
+  border: 2px solid var(--funky-deep);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.navbar,
+.btn {
+  font-family: "Bungee", "Fredoka", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ the floating shapes */
+
+.funky-shapes {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* the content stays above the shapes */
+.content-wrapper,
+.funky-section,
+.copyright {
+  position: relative;
+}
+.funky-section > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.funky-shape {
+  position: absolute;
+  display: block;
+  opacity: 0.55;
+  mix-blend-mode: hard-light;
+  will-change: transform;
+}
+
+.funky-blob {
+  top: 12%;
+  left: -60px;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle at 30% 30%, #ffe600, #ff2bd6 60%, #7b2cff);
+  animation:
+    funky-blob-morph 9s ease-in-out infinite,
+    funky-drift-right 31s linear infinite;
+}
+.funky-blob-2 {
+  top: 64%;
+  left: auto;
+  right: -80px;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle at 60% 40%, #b6ff00, #00f0ff 55%, #7b2cff);
+  animation:
+    funky-blob-morph 7s ease-in-out infinite reverse,
+    funky-drift-left 26s linear infinite;
+}
+
+.funky-triangle {
+  top: 38%;
+  left: 8%;
+  width: 90px;
+  height: 80px;
+  background: linear-gradient(135deg, #00f0ff, #b6ff00);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation: funky-tumble 13s linear infinite;
+}
+.funky-triangle-2 {
+  top: 82%;
+  left: 70%;
+  width: 60px;
+  height: 52px;
+  background: linear-gradient(135deg, #ff7a00, #ff2bd6);
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+.funky-ring {
+  top: 6%;
+  right: 6%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 14px dashed #ffe600;
+  animation: funky-spin 11s linear infinite;
+}
+
+.funky-star {
+  top: 52%;
+  left: 46%;
+  width: 90px;
+  height: 90px;
+  background: conic-gradient(#ff2bd6, #ffe600, #00f0ff, #b6ff00, #ff2bd6);
+  clip-path: polygon(
+    50% 0,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  animation:
+    funky-spin 7s linear infinite,
+    funky-bob 5s ease-in-out infinite;
+}
+
+.funky-squiggle {
+  top: 24%;
+  right: 14%;
+  width: 160px;
+  height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M4 20 Q 24 0 44 20 T 84 20 T 124 20 T 156 20' fill='none' stroke='%23b6ff00' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  animation: funky-wiggle 2.4s ease-in-out infinite;
+}
+
+/* a flying disc (seen from the side) */
+.funky-disc {
+  top: 30%;
+  left: -100px;
+  width: 80px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe600 0 35%, #ff2bd6 35% 100%);
+  box-shadow: 0 0 18px #ffe600;
+  opacity: 0.85;
+  animation: funky-fly 17s linear infinite;
+}
+
+@keyframes funky-blob-morph {
+  0%,
+  100% {
+    border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+  }
+  33% {
+    border-radius: 70% 30% 46% 54% / 30% 29% 71% 70%;
+  }
+  66% {
+    border-radius: 28% 72% 35% 65% / 64% 38% 62% 36%;
+  }
+}
+@keyframes funky-drift-right {
+  from {
+    transform: translateX(0) rotate(0);
+  }
+  to {
+    transform: translateX(calc(100vw + 120px)) rotate(360deg);
+  }
+}
+@keyframes funky-drift-left {
+  from {
+    transform: translateX(0) rotate(0);
+  }
+  to {
+    transform: translateX(calc(-100vw - 160px)) rotate(-360deg);
+  }
+}
+@keyframes funky-tumble {
+  from {
+    transform: rotate(0) translateY(0);
+  }
+  50% {
+    transform: rotate(180deg) translateY(-60px);
+  }
+  to {
+    transform: rotate(360deg) translateY(0);
+  }
+}
+@keyframes funky-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes funky-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: -40px 60px;
+  }
+}
+@keyframes funky-wiggle {
+  0%,
+  100% {
+    transform: rotate(-12deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(10deg) scaleX(-1);
+  }
+}
+@keyframes funky-fly {
+  0% {
+    transform: translate(0, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate(calc(50vw + 50px), -14vh) rotate(8deg);
+  }
+  100% {
+    transform: translate(calc(100vw + 200px), 6vh) rotate(-8deg);
+  }
+}
+
+/* -------------------------------------------------------------- navigation and ticker */
+
+#mainNav {
+  background: var(--funky-rainbow) !important;
+  background-size: 300% 100% !important;
+  animation: funky-slide-bg 8s linear infinite;
+  padding-bottom: 0;
+  flex-wrap: wrap;
+  border-bottom: 4px solid var(--funky-ink);
+  box-shadow: 0 6px 0 var(--funky-pink);
+}
+
+#mainNav .navbar-brand {
+  font-family: "Monoton", "Bungee", cursive;
+  font-weight: 400;
+  color: #fff;
+  background: var(--funky-ink);
+  padding: 0.1rem 0.75rem;
+  border-radius: 999px;
+  transform: rotate(-2deg);
+  letter-spacing: 0.04em;
+  text-shadow:
+    3px 3px 0 var(--funky-ink),
+    -2px -2px 0 var(--funky-pink),
+    0 0 18px var(--funky-cyan);
+  animation: funky-flicker 3.3s infinite;
+}
+
+#mainNav .navbar-nav li.nav-item a.nav-link {
+  color: var(--funky-ink);
+  font-family: "Bungee", sans-serif;
+  text-shadow: 2px 2px 0 #fff;
+  transition: transform 0.2s;
+}
+#mainNav .navbar-nav li.nav-item a.nav-link:hover,
+#mainNav .navbar-nav li.nav-item a.nav-link.active {
+  color: #fff !important;
+  background: var(--funky-ink) !important;
+  text-shadow: 2px 2px 0 var(--funky-pink);
+  transform: rotate(-4deg) scale(1.08);
+}
+#mainNav .navbar-nav li.nav-item:nth-child(even) a.nav-link:hover {
+  transform: rotate(4deg) scale(1.08);
+}
+
+#mainNav .navbar-toggler {
+  background: var(--funky-ink) !important;
+  border: 3px solid var(--funky-lime);
+  color: var(--funky-lime) !important;
+  animation: funky-pulse 1.6s ease-in-out infinite;
+}
+
+.funky-ticker {
+  width: 100%;
+  overflow: hidden;
+  background: var(--funky-ink);
+  border-top: 3px solid var(--funky-lime);
+  white-space: nowrap;
+  font-family: "Bungee", sans-serif;
+  font-size: 0.8rem;
+  line-height: 22px;
+  height: 25px;
+  color: var(--funky-lime);
+  text-transform: none;
+}
+.funky-ticker-track {
+  display: inline-flex;
+  animation: funky-ticker 40s linear infinite;
+}
+.funky-ticker-track span {
+  padding-right: 2rem;
+}
+
+@keyframes funky-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes funky-slide-bg {
+  to {
+    background-position: 300% 0;
+  }
+}
+@keyframes funky-flicker {
+  0%,
+  19%,
+  21%,
+  62%,
+  64%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  63% {
+    opacity: 0.35;
+  }
+}
+@keyframes funky-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.1) rotate(3deg);
+  }
+}
+
+/* ------------------------------------------------------- sections: one pattern each */
+
+.funky-section {
+  overflow: hidden;
+  isolation: isolate;
+}
+/* the pattern lives on its own layer and moves with transform (cheap to animate) */
+.funky-section::before {
+  content: "";
+  position: absolute;
+  inset: -200px;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.masthead {
+  padding-top: calc(6rem + 74px + 26px);
+}
+
+/* Partien: zigzags in pink and yellow */
+.funky-section-partien {
+  background-color: #ffe600 !important;
+}
+.funky-section-partien::before {
+  background:
+    linear-gradient(135deg, #ff2bd6 25%, transparent 25%) -40px 0 / 80px 80px,
+    linear-gradient(225deg, #ff2bd6 25%, transparent 25%) -40px 0 / 80px 80px,
+    linear-gradient(315deg, #ff2bd6 25%, transparent 25%) 0 0 / 80px 80px,
+    linear-gradient(45deg, #ff2bd6 25%, transparent 25%) 0 0 / 80px 80px,
+    #ffe600;
+  opacity: 0.55;
+  animation: funky-pattern-diagonal 6s linear infinite;
+}
+
+/* Spieler: polka dots on purple */
+.funky-section-spieler {
+  background-color: var(--funky-purple) !important;
+}
+.funky-section-spieler::before {
+  background:
+    radial-gradient(circle, #00f0ff 9px, transparent 10px) 0 0 / 56px 56px,
+    radial-gradient(circle, #b6ff00 6px, transparent 7px) 28px 28px / 56px 56px,
+    var(--funky-purple);
+  animation: funky-pattern-up 5s linear infinite;
+}
+
+/* Parcours: moving lime and cyan stripes */
+.funky-section-parcours {
+  background-color: var(--funky-lime) !important;
+}
+.funky-section-parcours::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    #b6ff00 0 30px,
+    #00f0ff 30px 60px,
+    #ffe600 60px 90px
+  );
+  opacity: 0.85;
+  animation: funky-pattern-stripes 4s linear infinite;
+}
+
+/* Rekorde: a turning sunburst */
+.funky-section-rekorde {
+  background-color: var(--funky-pink) !important;
+}
+.funky-section-rekorde::before {
+  inset: 50% auto auto 50%;
+  width: 3000px;
+  height: 3000px;
+  margin: -1500px 0 0 -1500px;
+  background: repeating-conic-gradient(
+    #ff2bd6 0 10deg,
+    #ff7a00 10deg 20deg,
+    #7b2cff 20deg 30deg
+  );
+  animation: funky-spin 60s linear infinite;
+}
+
+@keyframes funky-pattern-diagonal {
+  to {
+    transform: translate(80px, 80px);
+  }
+}
+@keyframes funky-pattern-up {
+  to {
+    transform: translateY(-56px);
+  }
+}
+@keyframes funky-pattern-stripes {
+  to {
+    transform: translateX(127.28px); /* one repeat of the stripes at 45° (90px · √2) */
+  }
+}
+
+/* --------------------------------------------------------------- section headings */
+
+.page-section .page-section-heading {
+  font-family: "Bungee Shade", "Bungee", cursive;
+  font-weight: 400;
+  line-height: 1.2 !important;
+  color: var(--funky-ink) !important;
+  text-shadow:
+    4px 4px 0 var(--funky-cyan),
+    8px 8px 0 var(--funky-pink);
+  transform: rotate(-3deg);
+}
+/* on the loud patterns of Spieler and Rekorde: on an ink sticker, so they stay readable */
+.funky-section-spieler .page-section-heading,
+.funky-section-rekorde .page-section-heading {
+  display: table;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 0.25rem;
+  background: var(--funky-ink);
+  border: 4px solid var(--funky-lime);
+  border-radius: 18px 4px 18px 4px;
+  box-shadow: 8px 8px 0 var(--funky-yellow);
+  color: #fff !important;
+  text-shadow: 4px 4px 0 var(--funky-pink);
+  transform: rotate(2deg);
+}
+/* the letters of a heading dance one after the other (split by funky.js) */
+.funky-letter {
+  display: inline-block;
+  animation: funky-letter-wave 1.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.08s);
+}
+@keyframes funky-letter-wave {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-10px) rotate(-8deg);
+  }
+  75% {
+    transform: translateY(4px) rotate(6deg);
+  }
+}
+
+/* dividers: wavy lines and a spinning, color changing star */
+.divider-custom .divider-custom-line,
+.divider-custom.divider-light .divider-custom-line {
+  height: 14px;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 7 Q 7 0 14 7 T 28 7' fill='none' stroke='%231a0633' stroke-width='4'/%3E%3C/svg%3E")
+    repeat-x center / 28px 14px;
+  animation: funky-wave-line 1s linear infinite;
+}
+.divider-custom.divider-light .divider-custom-line {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 7 Q 7 0 14 7 T 28 7' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3C/svg%3E");
+}
+.divider-custom .divider-custom-icon,
+.divider-custom.divider-light .divider-custom-icon {
+  color: var(--funky-yellow);
+  filter: drop-shadow(3px 3px 0 var(--funky-ink));
+  animation:
+    funky-spin 4s linear infinite,
+    funky-hue 3s linear infinite;
+}
+@keyframes funky-wave-line {
+  to {
+    background-position-x: 28px;
+  }
+}
+@keyframes funky-hue {
+  to {
+    filter: drop-shadow(3px 3px 0 var(--funky-ink)) hue-rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------- loading screen */
+
+.stats-loading {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ff2bd6 0 15deg,
+    #ffe600 15deg 30deg,
+    #00f0ff 30deg 45deg,
+    #7b2cff 45deg 60deg
+  );
+  color: var(--funky-ink);
+  font-family: "Bungee", sans-serif;
+  font-size: 1.5rem;
+}
+.stats-loading > div:last-child {
+  background: #fff;
+  padding: 0.3rem 1rem;
+  border: 4px solid var(--funky-ink);
+  border-radius: 999px;
+  box-shadow: 6px 6px 0 var(--funky-ink);
+  animation: funky-pulse 0.8s ease-in-out infinite;
+}
+.stats-loading-spinner {
+  width: 6rem;
+  height: 6rem;
+  border: 6px solid var(--funky-ink);
+  border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+  background: conic-gradient(#ff2bd6, #ffe600, #b6ff00, #00f0ff, #7b2cff, #ff2bd6);
+  animation:
+    stats-loading-spin 0.9s linear infinite,
+    funky-blob-morph 1.5s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------- calendar, filter, buttons */
+
+.activity-calendar {
+  background: var(--funky-paper);
+  border: 4px solid var(--funky-ink);
+  border-radius: 24px 6px 24px 6px;
+  box-shadow: 8px 8px 0 var(--funky-purple);
+  padding: 1rem;
+  color: var(--funky-ink);
+  transform: rotate(-1deg);
+}
+.activity-calendar:empty {
+  display: none;
+}
+/* every played day in another color of the rainbow */
+.activity-played {
+  background-color: var(--funky-pink);
+  animation: funky-hue-bg 6s linear infinite;
+}
+.activity-played:nth-child(3n) {
+  background-color: var(--funky-cyan);
+}
+.activity-played:nth-child(3n + 1) {
+  background-color: var(--funky-orange);
+}
+.activity-today {
+  animation: funky-blink 1s steps(1) infinite;
+}
+@keyframes funky-hue-bg {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+@keyframes funky-blink {
+  50% {
+    box-shadow: inset 0 0 0 3px var(--funky-lime);
+  }
+}
+
+.match-filter input.form-control,
+.match-sort,
+.form-control,
+.form-select {
+  border: 3px solid var(--funky-ink) !important;
+  border-radius: 999px !important;
+  background-color: #fff !important;
+  font-family: "Fredoka", sans-serif;
+  box-shadow: 4px 4px 0 var(--funky-pink) !important;
+}
+
+.btn-outline-secondary,
+.btn-outline-light,
+.btn-secondary,
+.btn-primary,
+.match-filter-toggle {
+  border: 3px solid var(--funky-ink) !important;
+  background: var(--funky-rainbow) !important;
+  background-size: 300% 100% !important;
+  color: var(--funky-ink) !important;
+  box-shadow: 3px 3px 0 var(--funky-ink);
+  animation: funky-slide-bg 5s linear infinite;
+  transition: transform 0.15s;
+}
+.btn-outline-secondary:hover,
+.btn-outline-light:hover,
+.btn-secondary:hover,
+.btn-primary:hover,
+.match-filter-toggle:hover {
+  transform: rotate(-10deg) scale(1.15);
+}
+.btn:active {
+  transform: scale(0.85) rotate(12deg) !important;
+}
+
+#matchFilterInfo,
+#offlineNotice {
+  color: var(--funky-ink) !important;
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------- the matches */
+
+.match-card:nth-child(odd) .match-box {
+  transform: rotate(-1deg);
+}
+.match-card:nth-child(even) .match-box {
+  transform: rotate(1deg);
+}
+
+.match-box {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 4px),
+    linear-gradient(135deg, #2b0a57, #1a0633 60%, #3d0a4f) !important;
+  border: 4px solid var(--funky-cyan);
+  border-radius: 28px 8px 28px 8px !important;
+  animation: funky-neon 4s linear infinite;
+  /* no transition of its own: it would replace the widening of .match-box-wide */
+}
+.match-box:hover {
+  transform: rotate(0) scale(1.01) !important;
+}
+@keyframes funky-neon {
+  0%,
+  100% {
+    border-color: var(--funky-cyan);
+    box-shadow:
+      0 0 14px var(--funky-cyan),
+      8px 8px 0 var(--funky-pink);
+  }
+  33% {
+    border-color: var(--funky-lime);
+    box-shadow:
+      0 0 14px var(--funky-lime),
+      8px 8px 0 var(--funky-purple);
+  }
+  66% {
+    border-color: var(--funky-pink);
+    box-shadow:
+      0 0 14px var(--funky-pink),
+      8px 8px 0 var(--funky-yellow);
+  }
+}
+
+.match-box h4 {
+  color: var(--funky-yellow);
+  text-shadow: 2px 2px 0 var(--funky-pink);
+}
+.match-box h5 {
+  color: var(--funky-cyan);
+}
+
+.scorecard-block {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1.5px, transparent 2px) 0 0 / 10px 10px,
+    #3a1670 !important;
+  border: 2px dashed var(--funky-lime);
+  border-radius: 1rem;
+}
+
+/* the scores: cool below par, warmer and louder above */
+.bg-scorecard-birdie {
+  background-color: var(--funky-cyan) !important;
+  color: var(--funky-ink) !important;
+  box-shadow: 0 0 10px var(--funky-cyan);
+  animation: funky-birdie 1.2s ease-in-out infinite;
+}
+.bg-scorecard-par {
+  background-color: #6d5bd0 !important;
+  color: #fff !important;
+}
+.bg-scorecard-bogey {
+  background-color: var(--funky-yellow) !important;
+  color: var(--funky-ink) !important;
+}
+.bg-scorecard-doublebogey {
+  background-color: var(--funky-orange) !important;
+  color: var(--funky-ink) !important;
+}
+.bg-scorecard-plusthree {
+  background-color: #ff1f5a !important;
+  color: #fff !important;
+  animation: funky-shake 0.5s linear infinite;
+}
+.scorecard-badge,
+.badge[class*="bg-scorecard-"] {
+  border-radius: 40% 60% 55% 45% / 55% 45% 55% 45% !important;
+}
+@keyframes funky-birdie {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15) rotate(8deg);
+  }
+}
+@keyframes funky-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1.5px) rotate(-4deg);
+  }
+  75% {
+    transform: translateX(1.5px) rotate(4deg);
+  }
+}
+
+.unranked-badge {
+  background: repeating-linear-gradient(45deg, #000 0 6px, var(--funky-yellow) 6px 12px) !important;
+  color: #fff !important;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+}
+
+.match-comment {
+  color: var(--funky-lime);
+}
+
+/* --------------------------------------------------------- players and courses */
+
+.accordion-item {
+  border: 4px solid var(--funky-ink) !important;
+  border-radius: 22px 6px 22px 6px !important;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  box-shadow: 8px 8px 0 var(--funky-ink);
+  transition: transform 0.25s;
+}
+.accordion > .accordion-item:nth-child(4n + 1) {
+  transform: rotate(-1.2deg);
+}
+.accordion > .accordion-item:nth-child(4n + 2) {
+  transform: rotate(0.8deg);
+}
+.accordion > .accordion-item:nth-child(4n + 3) {
+  transform: rotate(-0.5deg);
+}
+.accordion > .accordion-item:nth-child(4n) {
+  transform: rotate(1.4deg);
+}
+.accordion > .accordion-item:hover {
+  transform: rotate(0) scale(1.01);
+}
+
+/* the header of a player or course: every one in another loud color */
+.accordion-button {
+  background: var(--funky-yellow) !important;
+  color: var(--funky-ink) !important;
+  box-shadow: none !important;
+}
+.accordion > .accordion-item:nth-child(5n + 2) > .accordion-header .accordion-button {
+  background: var(--funky-cyan) !important;
+}
+.accordion > .accordion-item:nth-child(5n + 3) > .accordion-header .accordion-button {
+  background: var(--funky-lime) !important;
+}
+.accordion > .accordion-item:nth-child(5n + 4) > .accordion-header .accordion-button {
+  background: #ff9de6 !important;
+}
+.accordion > .accordion-item:nth-child(5n) > .accordion-header .accordion-button {
+  background: #ffb347 !important;
+}
+.accordion-button:not(.collapsed) {
+  background: var(--funky-rainbow) !important;
+  background-size: 300% 100% !important;
+  animation: funky-slide-bg 6s linear infinite;
+}
+.accordion-button h4 {
+  font-family: "Bungee", sans-serif;
+  text-shadow: 2px 2px 0 #fff;
+  margin-bottom: 0;
+}
+/* the arrow of the accordion: turns around all the time */
+.accordion-button::after {
+  filter: drop-shadow(1px 1px 0 #fff);
+  animation: funky-spin 3s linear infinite;
+}
+.accordion-button:not(.collapsed)::after {
+  animation-direction: reverse;
+}
+
+/* the opened player / course: a light paper with a few dots, readable */
+.accordion-body {
+  background:
+    radial-gradient(circle, rgba(123, 44, 255, 0.12) 2px, transparent 2.5px) 0 0 / 18px 18px,
+    var(--funky-paper) !important;
+  color: var(--funky-ink);
+}
+.accordion-body h5 {
+  display: inline-block;
+  background: var(--funky-ink);
+  color: var(--funky-yellow);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 var(--funky-pink);
+}
+
+/* layouts inside an opened course */
+.course-layouts > .accordion-item {
+  border-width: 3px !important;
+  box-shadow: 4px 4px 0 var(--funky-purple);
+}
+
+/* the tables: thick ink borders, the header cells in loud colors */
+.accordion-body .table {
+  --bs-table-bg: #fff;
+  border: 3px solid var(--funky-ink) !important;
+  border-radius: 12px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.accordion-body .table > :not(caption) > * > * {
+  border-color: var(--funky-ink) !important;
+}
+.accordion-body .table th {
+  background: #e9ddff;
+}
+.accordion-body .table thead th {
+  background: var(--funky-lime);
+}
+
+/* ----------------------------------------------------------------------- charts */
+
+.score-history-svg path {
+  stroke: var(--funky-pink) !important;
+  stroke-width: 3px;
+  stroke-dasharray: 8 4;
+  animation: funky-dash 1s linear infinite;
+}
+.score-history-dot {
+  stroke: var(--funky-ink) !important;
+  stroke-width: 2px !important;
+}
+.score-history-tooltip {
+  border: 3px solid var(--funky-ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--funky-pink);
+}
+@keyframes funky-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* played time: a rainbow column per month */
+.played-time-bar {
+  background: linear-gradient(0deg, #7b2cff, #ff2bd6 50%, #ffe600) !important;
+  border: 2px solid var(--funky-ink);
+  border-bottom: 0;
+  transform-origin: bottom;
+  animation: funky-grow 2.2s ease-in-out infinite;
+}
+.played-time-month:nth-child(3n + 1) .played-time-bar {
+  background: linear-gradient(0deg, #00f0ff, #b6ff00) !important;
+  animation-delay: 0.3s;
+}
+.played-time-month:nth-child(3n + 2) .played-time-bar {
+  background: linear-gradient(0deg, #ff7a00, #ffe600) !important;
+  animation-delay: 0.6s;
+}
+@keyframes funky-grow {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.93);
+  }
+}
+
+/* ------------------------------------------------------------------- the weather */
+
+.week-weather-bar {
+  outline: 2px solid var(--funky-ink);
+  border-radius: 6px;
+}
+.weather-badge {
+  border: 2px solid var(--funky-ink);
+  animation: funky-pulse 1.5s ease-in-out infinite;
+}
+
+/* the map: tiles in strange colors, the pins keep their weather colors */
+.course-map {
+  border: 5px solid var(--funky-ink);
+  border-radius: 30px 8px 30px 8px !important;
+  box-shadow: 10px 10px 0 var(--funky-pink);
+}
+.course-map .leaflet-tile-pane {
+  filter: hue-rotate(250deg) saturate(3) contrast(1.15);
+}
+.course-map-pin {
+  transition: transform 0.2s;
+}
+.course-map-pin:hover {
+  transform: scale(1.6) rotate(20deg);
+}
+.week-weather-legend,
+.course-map-wrapper .week-weather-legend {
+  background: var(--funky-paper);
+  border: 3px solid var(--funky-ink);
+  border-radius: 14px;
+  padding: 0.25rem 0.5rem;
+  color: var(--funky-ink);
+}
+
+/* ----------------------------------------------------------------------- records */
+
+.record-card {
+  background:
+    radial-gradient(circle at 100% 0, rgba(255, 230, 0, 0.35) 0 60px, transparent 61px),
+    var(--funky-paper) !important;
+  border: 4px solid var(--funky-ink);
+  border-radius: 26px 8px 26px 8px;
+  box-shadow: 8px 8px 0 var(--funky-ink);
+  transition: transform 0.25s;
+}
+#recordsContainer > :nth-child(odd) .record-card {
+  transform: rotate(-1.5deg);
+}
+#recordsContainer > :nth-child(even) .record-card {
+  transform: rotate(1.2deg);
+}
+#recordsContainer .record-card:hover {
+  transform: rotate(0) scale(1.03);
+}
+.record-title {
+  font-family: "Bungee", sans-serif;
+}
+.record-icon {
+  color: var(--funky-pink);
+  animation: funky-birdie 1.6s ease-in-out infinite;
+}
+
+/* gold, silver, bronze: with a shine running around */
+.record-rank {
+  border: 2px solid var(--funky-ink);
+}
+.record-rank-1,
+.record-rank-2,
+.record-rank-3 {
+  position: relative;
+  overflow: hidden;
+}
+.record-rank-1::after,
+.record-rank-2::after,
+.record-rank-3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(transparent 0 70%, rgba(255, 255, 255, 0.9) 80%, transparent 90%);
+  animation: funky-spin 1.8s linear infinite;
+}
+.record-rank-1 {
+  box-shadow: 0 0 10px #f3d429;
+}
+
+.streak-urgent {
+  animation: funky-shake 0.4s linear infinite;
+  display: inline-block;
+}
+
+/* ------------------------------------------------------------------------ footer */
+
+.copyright {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--funky-ink) 0 20px,
+    var(--funky-purple) 20px 40px
+  ) !important;
+  border-top: 5px solid var(--funky-lime);
+  z-index: 2;
+}
+.copyright a:hover {
+  color: var(--funky-lime);
+}
+
+/* --------------------------------------------- the sparkles and confetti (funky.js) */
+
+.funky-sparkle {
+  position: fixed;
+  z-index: 3000;
+  pointer-events: none;
+  font-size: 18px;
+  line-height: 1;
+  font-family: system-ui, sans-serif;
+  text-shadow: 0 0 6px currentColor;
+  animation: funky-sparkle 0.9s ease-out forwards;
+}
+@keyframes funky-sparkle {
+  from {
+    transform: translate(-50%, -50%) scale(1) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2)
+      rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+.funky-confetti {
+  position: fixed;
+  z-index: 3000;
+  pointer-events: none;
+  width: 10px;
+  height: 14px;
+  animation: funky-confetti 1.4s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes funky-confetti {
+  from {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+/* -------------------------------------------- "reduce motion": loud, but standing still */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .funky-ticker-track {
+    transform: none;
+  }
+  .stats-loading {
+    /* the timeout of the loading screen is an animation too: keep only that one */
+    animation: stats-loading-timeout 0s linear 20s forwards !important;
+  }
+}

@@ -4645,16 +4645,19 @@ class StatsTable {
   }
 
   async loadReferenceData() {
+    // the folder with course_data/: this site's own, unless the page sets another one
+    // (discgolfstats420 uses the data of discgolfstats)
+    const base = window.DISCGOLFSTATS_DATA_BASE ?? "";
     const [lengthsText, isomorphText, coordinatesText, standardText] =
       await Promise.all([
-        fetch("course_data/hole_lengths.csv").then((res) => res.text()),
-        fetch("course_data/isomorph_holes.csv").then((res) => res.text()),
+        fetch(`${base}course_data/hole_lengths.csv`).then((res) => res.text()),
+        fetch(`${base}course_data/isomorph_holes.csv`).then((res) => res.text()),
         // optional: without it there is just no weather
-        fetch("course_data/course_coordinates.csv")
+        fetch(`${base}course_data/course_coordinates.csv`)
           .then((res) => (res.ok ? res.text() : ""))
           .catch(() => ""),
         // optional: without it no layout is sorted first
-        fetch("course_data/standard_layouts.csv")
+        fetch(`${base}course_data/standard_layouts.csv`)
           .then((res) => (res.ok ? res.text() : ""))
           .catch(() => ""),
       ]);

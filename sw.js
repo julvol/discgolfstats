@@ -7,23 +7,32 @@
 //   change for a given URL.
 // - The Google Sheet is not handled here: scripts.js keeps the last data in
 //   localStorage and shows it when the sheet can't be loaded.
+//
+// discgolfstats420 uses this file too (its sw.js sets self.DISCGOLFSTATS_SW and imports it):
+// its own cache, the shared files from ../discgolfstats/ and its own extra files.
 
-const CACHE = "discgolfstats";
+const SW_CONFIG = self.DISCGOLFSTATS_SW ?? {};
+
+const CACHE = SW_CONFIG.cache ?? "discgolfstats";
+const SHARED = SW_CONFIG.sharedBase ?? ""; // the folder of the shared files
 
 // how long to wait for the network before showing the cached version
 const NETWORK_TIMEOUT = 4000;
 
 const SITE_FILES = [
   "./",
-  "css/styles.css",
-  "js/scripts.js",
-  "course_data/hole_lengths.csv",
-  "course_data/isomorph_holes.csv",
-  "course_data/course_coordinates.csv",
-  "course_data/standard_layouts.csv",
   "manifest.webmanifest",
-  "assets/favicon.ico",
-  "assets/icons/icon-192.png",
+  ...[
+    "css/styles.css",
+    "js/scripts.js",
+    "course_data/hole_lengths.csv",
+    "course_data/isomorph_holes.csv",
+    "course_data/course_coordinates.csv",
+    "course_data/standard_layouts.csv",
+    "assets/favicon.ico",
+    "assets/icons/icon-192.png",
+  ].map((file) => SHARED + file),
+  ...(SW_CONFIG.siteFiles ?? []),
 ];
 
 // the same requests the page makes (Font Awesome with crossorigin, Bootstrap without)
@@ -34,6 +43,7 @@ const CDN_FILES = [
   ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", "no-cors"],
   ["https://fonts.googleapis.com/css?family=Montserrat:400,700", "no-cors"],
   ["https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic", "no-cors"],
+  ...(SW_CONFIG.cdnFiles ?? []),
 ];
 
 const CDN_HOSTS = [

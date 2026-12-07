@@ -24,6 +24,12 @@ This tool displays disc golf match csv exports from UDisc on a website hosted on
 
 Personal bests require a round to be completed, i.e. not missing any holes.
 
+## discgolfstats420
+
+Visit https://julvol.github.io/discgolfstats420/ for the same stats, completely overloaded: loud colors and patterns, dancing headings, floating shapes, a news ticker, sparkles following the mouse, confetti when something is opened (and a disco on a double click on the name in the navigation). With "reduce motion" switched on in the system, nothing moves.
+
+It has the same features because it uses the scripts, styles and course data of discgolfstats (`../discgolfstats/`); only its own [index.html](discgolfstats420/index.html) (the same elements as the one of discgolfstats), [funky.css](discgolfstats420/css/funky.css) and [funky.js](discgolfstats420/js/funky.js) are added. It can be installed as its own app; its [sw.js](discgolfstats420/sw.js) uses the one of discgolfstats with its own cache. When you add an element to `discgolfstats/index.html`, add it to `discgolfstats420/index.html` too ([funky-site.test.mjs](tests/funky-site.test.mjs) checks that).
+
 ## How to make one for your own friends group
 
 1. Fork the repository.
@@ -58,6 +64,7 @@ node --test
 - [records.test.mjs](tests/records.test.mjs) checks the records with made-up rounds (aces, birdies, streaks, shared ranks).
 - [weekly-streaks.test.mjs](tests/weekly-streaks.test.mjs) checks the longest weekly streak with made-up matches.
 - [playing-partners.test.mjs](tests/playing-partners.test.mjs) checks the playing partners of a player with made-up matches.
+- [funky-site.test.mjs](tests/funky-site.test.mjs) checks that discgolfstats420 has every element of discgolfstats, loads the same Google Sheet and that the files it refers to exist.
 - [played-time.test.mjs](tests/played-time.test.mjs) checks the played time of a player, in total and per month, with made-up matches.
 - [last-activity.test.mjs](tests/last-activity.test.mjs) checks the last activity of a player with made-up matches.
 - [week-weather.test.mjs](tests/week-weather.test.mjs) checks the 4-day disc golf weather of a course with a made-up forecast.

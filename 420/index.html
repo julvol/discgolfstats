@@ -1,0 +1,276 @@
+<!doctype html>
+<!--
+  discgolfstats420: the same site as discgolfstats, completely overloaded.
+  The features come from ../discgolfstats/ (scripts.js, styles.css, course_data), so both
+  sites always have the same ones. Only the look is added here: css/funky.css, js/funky.js.
+  This page needs the same ids as ../discgolfstats/index.html (tests/funky-site.test.mjs).
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <title>discgolfstats420</title>
+    <link rel="icon" type="image/x-icon" href="../discgolfstats/assets/favicon.ico" />
+    <!-- Installable app (see manifest.webmanifest and sw.js)-->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#ff2bd6" />
+    <link rel="apple-touch-icon" href="../discgolfstats/assets/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="discgolfstats420" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- Font Awesome icons (free version)-->
+    <script
+      src="https://use.fontawesome.com/releases/v6.3.0/js/all.js"
+      crossorigin="anonymous"
+    ></script>
+    <!-- Google fonts: the funky ones -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Fredoka:wght@400;600;700&family=Monoton&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Leaflet: the course map, tiles from OpenStreetMap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      rel="stylesheet"
+    />
+    <!-- the theme of discgolfstats (includes Bootstrap), then the overload on top -->
+    <link href="../discgolfstats/css/styles.css" rel="stylesheet" />
+    <link href="css/funky.css" rel="stylesheet" />
+  </head>
+  <body id="page-top" class="d-flex flex-column min-vh-100">
+    <!-- floating shapes behind everything (decoration only) -->
+    <div class="funky-shapes" aria-hidden="true">
+      <span class="funky-shape funky-blob"></span>
+      <span class="funky-shape funky-triangle"></span>
+      <span class="funky-shape funky-ring"></span>
+      <span class="funky-shape funky-star"></span>
+      <span class="funky-shape funky-squiggle"></span>
+      <span class="funky-shape funky-blob funky-blob-2"></span>
+      <span class="funky-shape funky-disc"></span>
+      <span class="funky-shape funky-triangle funky-triangle-2"></span>
+    </div>
+    <!-- Loading screen while the page is built (removed by hideLoadingScreen in scripts.js)-->
+    <div id="statsLoading" class="stats-loading" role="status">
+      <div class="stats-loading-spinner"></div>
+      <div>Wird geladen …</div>
+    </div>
+    <!-- Navigation-->
+    <nav
+      class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top"
+      id="mainNav"
+    >
+      <div class="container">
+        <a class="navbar-brand text-lowercase" href="#page-top">.discgolfstats420.</a>
+        <button
+          class="navbar-toggler text-uppercase font-weight-bold bg-primary text-white rounded"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarResponsive"
+          aria-controls="navbarResponsive"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          Menu
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+          <ul class="navbar-nav ms-auto text-end">
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#partien"
+                >Partien</a
+              >
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#about"
+                >Spieler</a
+              >
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#courseList"
+                >Parcours</a
+              >
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3 rounded" href="#rekorde"
+                >Rekorde</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+      <!-- the news ticker below the navigation (decoration only) -->
+      <div class="funky-ticker" aria-hidden="true">
+        <div class="funky-ticker-track">
+          <span>+++ Kette klingelt +++ Baum getroffen +++ Birdie-Alarm +++ Fore! +++ Wochen-Serie nicht vergessen +++ Disc im Gebüsch +++ Putt zu kurz +++ Ass? Nie. +++ Disc Golf-Wetter™ +++ Bogey-freie Runde gesichtet +++ </span>
+          <span>+++ Kette klingelt +++ Baum getroffen +++ Birdie-Alarm +++ Fore! +++ Wochen-Serie nicht vergessen +++ Disc im Gebüsch +++ Putt zu kurz +++ Ass? Nie. +++ Disc Golf-Wetter™ +++ Bogey-freie Runde gesichtet +++ </span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="content-wrapper d-flex flex-column flex-grow-1">
+      <!-- Partien Section-->
+      <section
+        class="masthead page-section partien funky-section funky-section-partien"
+        id="partien"
+      >
+        <div class="container" id="partien-container">
+          <h2
+            class="page-section-heading text-center text-uppercase text-secondary mb-0"
+          >
+            Gespielte Partien
+          </h2>
+          <!-- Icon Divider-->
+          <div class="divider-custom">
+            <div class="divider-custom-line"></div>
+            <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+            <div class="divider-custom-line"></div>
+          </div>
+
+          <!-- matches per day, GitHub style (see renderActivityCalendar in scripts.js) -->
+          <div id="activityCalendar" class="activity-calendar"></div>
+
+          <!-- Filter for the matches (see setupMatchFilter in scripts.js) -->
+          <div class="d-flex justify-content-center">
+            <div style="width: 100%; max-width: 600px">
+              <div class="match-filter" id="matchFilterBox">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary rounded-circle match-filter-toggle"
+                  id="matchFilterToggle"
+                  aria-label="Partien filtern"
+                  aria-expanded="false"
+                >
+                  <i class="fas fa-magnifying-glass"></i>
+                </button>
+                <input
+                  type="search"
+                  id="matchFilter"
+                  class="form-control"
+                  placeholder="Suche in Partien"
+                  autocomplete="off"
+                  tabindex="-1"
+                />
+                <!-- order of the matches (see setupMatchSort in scripts.js) -->
+                <select
+                  id="matchSort"
+                  class="form-select match-sort"
+                  aria-label="Partien sortieren"
+                  title="Partien sortieren"
+                >
+                  <option value="neu" selected>Datum (neu → alt)</option>
+                  <option value="alt">Datum (alt → neu)</option>
+                  <option value="spieler">Spieleranzahl (viele → wenige)</option>
+                  <option value="ergebnis">Siegerergebnis (bestes zuerst)</option>
+                </select>
+              </div>
+              <div id="matchFilterInfo" class="small text-secondary mt-1"></div>
+              <!-- shown when the Google Sheet can't be loaded (see fetchAndRenderData) -->
+              <div id="offlineNotice" class="small text-secondary mt-1" hidden></div>
+            </div>
+          </div>
+
+          <!-- Here come all the match containers! -->
+        </div>
+      </section>
+      <!-- Spieler Section-->
+      <section
+        class="page-section bg-primary text-white mb-0 flex-grow-1 funky-section funky-section-spieler"
+        id="about"
+      >
+        <div class="container">
+          <h2
+            class="page-section-heading text-center text-uppercase text-white"
+          >
+            Spieler
+          </h2>
+          <!-- Icon Divider-->
+          <div class="divider-custom divider-light">
+            <div class="divider-custom-line"></div>
+            <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+            <div class="divider-custom-line"></div>
+          </div>
+          <div class="accordion" id="playersAccordion">
+            <!-- Here come all the players! -->
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- Parcours Section-->
+    <section class="page-section funky-section funky-section-parcours" id="courseList">
+      <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase">
+          Parcours
+        </h2>
+        <!-- Icon Divider-->
+        <div class="divider-custom">
+          <div class="divider-custom-line"></div>
+          <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+          <div class="divider-custom-line"></div>
+        </div>
+        <!-- a pin per course, tapping one opens it (filled by scripts.js) -->
+        <div class="course-map-wrapper col-lg-6 mx-auto">
+          <div class="course-map" id="courseMap"></div>
+          <div class="week-weather-legend" id="courseMapLegend"></div>
+        </div>
+        <div class="accordion" id="coursesAccordion">
+          <!-- Here come all the courses! -->
+        </div>
+      </div>
+    </section>
+    <!-- Rekorde Section-->
+    <section
+      class="page-section bg-primary text-white mb-0 funky-section funky-section-rekorde"
+      id="rekorde"
+    >
+      <div class="container">
+        <h2 class="page-section-heading text-center text-uppercase text-white">
+          Rekorde
+        </h2>
+        <!-- Icon Divider-->
+        <div class="divider-custom divider-light">
+          <div class="divider-custom-line"></div>
+          <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+          <div class="divider-custom-line"></div>
+        </div>
+        <div class="row g-3 justify-content-center" id="recordsContainer">
+          <!-- Here come all the records! (see renderRecords in scripts.js) -->
+        </div>
+      </div>
+    </section>
+    <!-- Copyright Section-->
+    <div class="copyright py-4 text-center text-white mt-auto">
+      <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-center gap-1">
+        <small>&copy; 2026 julvol</small>
+        <small><a href="../discgolfstats/"><i class="fas fa-arrow-up-right-from-square"></i>ruhige Version</a> &middot; <a href="https://github.com/julvol/julvol.github.io" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>GitHub</a> &middot; <a href="https://udisc.com/courses" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>UDisc</a></small>
+      </div>
+    </div>
+
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      // the course data of discgolfstats (see loadReferenceData in scripts.js)
+      window.DISCGOLFSTATS_DATA_BASE = "../discgolfstats/";
+    </script>
+    <script src="../discgolfstats/js/scripts.js"></script>
+    <script src="js/funky.js"></script>
+    <script>
+      const discgolfstatsTable = new StatsTable(
+        "14up0_1zaAB4xFlMcZLhKO15Wh7Ay9eNCegthaG4RzVk",
+        "Main",
+        "Class Data",
+        "discgolfstats_stats_table",
+      );
+
+      discgolfstatsTable.initialize();
+
+      // makes the site installable and usable offline (see sw.js)
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js");
+      }
+    </script>
+  </body>
+</html>
