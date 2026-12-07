@@ -2,7 +2,7 @@
 
 Feature ideas for [discgolfstats](../discgolfstats/). Tick an item off once it's done, and remove items that are no longer wanted.
 
-Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #62); numbers of removed items are not reused.
+Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #63); numbers of removed items are not reused.
 
 ## Charts and trends
 
@@ -25,6 +25,7 @@ Each item has a fixed number that stays the same when other items are added or r
 - [x] **#35 Result as an image:** the share button of a match shares an image of its result and scorecard (with the link) instead of the summary text: the share menu on phones, copied to the clipboard (or downloaded) on computers.
 - [x] **#38 Wider scorecard on big screens:** an expanded match with more than 9 holes gets wider on big screens (the same width for all of them), so its scorecard shows up to 18 holes per row instead of 9.
 - [x] **#48 Course map:** a small map above the course list with a pin per course (outline: white = played, black = unplayed; fill: the weather of the next 90 minutes in the 4-day weather colors); tapping a pin opens that course. Leaflet with OpenStreetMap tiles; the view fits the played courses.
+- [ ] **#62 Push notification for the weekly streak:** a push notification on the phone (installed app, Android) when the own running weekly streak ("Längste Wochen-Serie") has no match yet this week on Friday. GitHub Pages can't send anything by itself, so: a button in the app (e.g. "Benachrichtigungen aktivieren") asks for permission and shows the push subscription, which is stored as a repository secret (never in the public code); a scheduled GitHub Actions workflow (e.g. Friday 9:00) loads the Google Sheet, works out the streak like the website and sends a Web Push (VAPID keys also as secrets) if the streak is running but this week is still open; `sw.js` shows it and opens the records when tapped. Scheduled runs can be 10–60 minutes late (fine here). Rejected alternative: Periodic Background Sync in the app alone (Chrome decides whether and how often it runs, so the reminder could just not come). Still open: the time, only for me or for the other players too, maybe a second reminder on Sunday.
 
 ## Match details
 
