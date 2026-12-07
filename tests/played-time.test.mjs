@@ -70,3 +70,22 @@ test("minutes formatted like a match's duration", () => {
   assert.equal(table.formatMinutes(125), "2h05min");
   assert.equal(table.formatMinutes(1234), "20h34min");
 });
+
+test("scale: a round step with at most 4 steps, the top at or above the busiest month", () => {
+  const table = loadStatsTable();
+  const scale = (max) => plain(table.getPlayedTimeScale(max));
+  assert.deepEqual(scale(0), { step: 15, top: 15 });
+  assert.deepEqual(scale(40), { step: 15, top: 45 });
+  assert.deepEqual(scale(97), { step: 30, top: 120 });
+  assert.deepEqual(scale(240), { step: 60, top: 240 }); // exactly on a step: no extra step
+  assert.deepEqual(scale(449), { step: 120, top: 480 });
+  assert.deepEqual(scale(1300), { step: 600, top: 1800 });
+});
+
+test("scale labels", () => {
+  const table = loadStatsTable();
+  assert.deepEqual(
+    [0, 15, 30, 60, 90, 120, 600].map((m) => table.formatScaleMinutes(m)),
+    ["0", "15min", "30min", "1h", "1h30", "2h", "10h"],
+  );
+});

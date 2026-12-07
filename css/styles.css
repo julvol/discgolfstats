@@ -11661,21 +11661,52 @@ html {
 
 /* "Gespielte Zeit": one column per month (see getPlayedTimeString). The HTML has the newest
    month first and the row runs right to left, so a long history starts scrolled to the
-   newest months. Bars in the gray of the played days of the activity calendar. */
-.played-time-chart {
+   newest months. Bars in the gray of the played days of the activity calendar. The scale
+   on the left (getPlayedTimeScale) stays in place while the months scroll. */
+.played-time-wrapper {
   display: flex;
-  flex-direction: row-reverse;
+  align-items: flex-start;
   max-width: 480px;
   margin-bottom: 1rem;
+}
+
+.played-time-chart {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row-reverse;
+  min-width: 0;
   padding-top: 1.2rem; /* room for the value above the highest bar */
   overflow-x: auto;
+}
+
+.played-time-axis {
+  flex: none;
+  width: 36px;
+  padding-top: 1.2rem; /* the same as .played-time-chart, so the labels meet the gridlines */
+  padding-right: 4px;
+}
+
+.played-time-axis-plot {
+  position: relative;
+  height: 90px;
+  border-bottom: 1px solid transparent; /* the same height as .played-time-plot */
+}
+
+.played-time-axis-plot span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-size: 10px;
+  line-height: 1;
+  color: #6c757d;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .played-time-month {
   flex: 1 0 30px;
   max-width: 44px;
-  padding: 0 2px; /* a gap between the bars; the whole column is the hover target */
-  cursor: pointer;
+  cursor: pointer; /* the whole column is the hover target */
 }
 
 /* few months: packed to the left (an auto margin, unlike justify-content, keeps all months
@@ -11701,9 +11732,18 @@ html {
   justify-content: flex-end;
   height: 90px;
   border-bottom: 1px solid #b9b0a5;
+  /* gridlines at every step of the scale, from the baseline up to the top */
+  --played-time-step: calc(100% / var(--played-time-ticks));
+  background-image: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(var(--played-time-step) - 1px),
+    #e3dcd3 calc(var(--played-time-step) - 1px) var(--played-time-step)
+  );
 }
 
 .played-time-bar {
+  position: relative;
+  margin: 0 2px; /* a gap between the bars; the gridlines run through it */
   background-color: #6c757d;
   border-radius: 4px 4px 0 0;
 }
@@ -11722,6 +11762,7 @@ html {
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2px #fff9f3, 0 0 2px #fff9f3; /* readable where it crosses a gridline */
 }
 
 .played-time-value-start {

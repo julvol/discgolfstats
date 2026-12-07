@@ -3502,12 +3502,14 @@ class StatsTable {
     const max = Math.max(...months.map((m) => m.minutes));
     // only the best month gets its value on the bar (the newest one if tied); the others on hover
     const maxIndex = months.map((m) => m.minutes).lastIndexOf(max);
+    const { step, top } = this.getPlayedTimeScale(max);
+    const ticks = top / step; // gridlines above the baseline
 
     // newest month first in the HTML: the row is laid out right to left (row-reverse), so
     // when there are too many months to fit, it starts scrolled to the newest ones
     const columns = months
       .map((m, i) => {
-        const height = max > 0 ? (m.minutes / max) * 100 : 0;
+        const height = (m.minutes / top) * 100;
         const popover = `<b>${MONTHS_LONG[m.month]} ${m.year}</b><br>${
           m.matches === 0
             ? "nicht gespielt"
@@ -3531,8 +3533,15 @@ class StatsTable {
                     <div class="played-time-month" ${this.getPopoverAttributes(popover)}
                       aria-label="${MONTHS_LONG[m.month]} ${m.year}: ${m.matches === 0 ? "nicht gespielt" : this.formatMinutes(m.minutes)}">
                       <div class="played-time-plot">
-                        ${i === maxIndex && max > 0 ? `<span class="played-time-value${valueSide}">${this.formatMinutes(m.minutes)}</span>` : ""}
-                        ${m.minutes > 0 ? `<div class="played-time-bar" style="height: ${height}%;"></div>` : ""}
+                        ${
+                          m.minutes > 0
+                            ? `<div class="played-time-bar" style="height: ${height}%;">${
+                                i === maxIndex
+                                  ? `<span class="played-time-value${valueSide}">${this.formatMinutes(m.minutes)}</span>`
+                                  : ""
+                              }</div>`
+                            : ""
+                        }
                       </div>
                       <div class="played-time-label">${MONTHS[m.month]}</div>
                       <div class="played-time-label played-time-year">${yearLabel}</div>
@@ -3541,10 +3550,38 @@ class StatsTable {
       .reverse()
       .join("");
 
+    // the scale on the left stays in place while the months scroll
+    const axisLabels = Array.from(
+      { length: ticks + 1 },
+      (_, k) =>
+        `<span style="bottom: ${(k / ticks) * 100}%;">${this.formatScaleMinutes(k * step)}</span>`,
+    ).join("");
+
     return `
                 <h5>Gespielte Zeit: ${this.formatMinutes(totalMinutes)}</h5>
-                <div class="played-time-chart" role="group" aria-label="Gespielte Zeit pro Monat">${columns}
+                <div class="played-time-wrapper" style="--played-time-ticks: ${ticks};">
+                  <div class="played-time-axis" aria-hidden="true"><div class="played-time-axis-plot">${axisLabels}</div></div>
+                  <div class="played-time-chart" role="group" aria-label="Gespielte Zeit pro Monat">${columns}
+                  </div>
                 </div>`;
+  }
+
+  // the scale of the played time chart: a round step (15 min to 50 h) with at most 4 steps
+  // up to the top, which is at or above the busiest month
+  getPlayedTimeScale(maxMinutes) {
+    const steps = [15, 30, 60, 120, 180, 300, 600, 1200, 3000];
+    const step =
+      steps.find((s) => Math.ceil(maxMinutes / s) <= 4) ?? steps.at(-1);
+    const top = Math.max(1, Math.ceil(maxMinutes / step)) * step;
+    return { step, top };
+  }
+
+  // a label of the scale: 0, 30min, 1h, 1h30, 2h, …
+  formatScaleMinutes(minutes) {
+    if (minutes === 0) return "0";
+    if (minutes < 60) return `${minutes}min`;
+    const rest = minutes % 60;
+    return `${Math.floor(minutes / 60)}h${rest ? rest.toString().padStart(2, "0") : ""}`;
   }
 
   // Playing partners (open item #29): who a player played with, by the number of shared
