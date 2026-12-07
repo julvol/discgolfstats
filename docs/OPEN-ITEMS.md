@@ -2,7 +2,7 @@
 
 Feature ideas for [discgolfstats](../discgolfstats/). Tick an item off once it's done, and remove items that are no longer wanted.
 
-Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #61); numbers of removed items are not reused.
+Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #62); numbers of removed items are not reused.
 
 ## Charts and trends
 
@@ -33,6 +33,7 @@ Each item has a fixed number that stays the same when other items are added or r
 - [x] **#50 Current time in the 4-day weather:** a red line in "Wetter in den nächsten 4 Tagen" showing the current time on today's bar, if it is no disc golf weather right now and the time is within the shown hours.
 - [x] **#51 Next disc golf weather in the 4-day weather:** the 90 minutes of "Nächstes Disc Golf-Wetter" marked with a box in "Wetter in den nächsten 4 Tagen".
 - [ ] **#60 Rethink how rain and wind show in the 4-day weather:** when rain joins a longer stretch of wind, the bar is split into rain above and wind below, which makes the wind look weaker during the rain although it is as strong as before. Find a way to show rain, wind (>30 km/h) and strong wind (>45 km/h), alone and combined, so the wind visibly continues and strong wind still stands out. A first try (wind always full height, rain as blue stripes on it, crossed with the brown strong-wind stripes) was reverted because it did not look right.
+- [ ] **#61 Round rating:** a rating per round, similar to UDisc's round rating but not the same. UDisc compares the score with many other players' scores on the same layout; we have too few rounds per layout for that (many layouts played only once), so the idea is to judge a hole by its length (from `hole_lengths.csv`), which predicts the strokes much better than par (par added nothing in a first test, and it changes now and then). Expected strokes per hole for the group's average player = r + b · length (fitted on all hole scores with one skill value per player, so frequent players don't become the benchmark; first fit: about 3.07 + 2.92 per 100 m), strokes gained = sum of (expected − strokes) over the played holes (works for incomplete rounds, at least 6 holes), scaled to 18 holes; rating = 100 + 5 · strokes gained per 18 holes (100 = group average). Maybe a player rating from the best rounds of the last ones. Still open: the scale (should not look like UDisc's), refitting on every load (old ratings shift) or fixed numbers, a correction per layout once it has enough rounds, a weather bonus. <-- not sure yet whether we want it
 
 ## Data upkeep
 
