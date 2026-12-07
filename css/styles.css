@@ -8343,6 +8343,12 @@ textarea.form-control-lg {
   bottom: 0;
   background-position: left center;
 }
+/* in a bar: the whole width, clipped to its part (see starRun in scripts.js) */
+.week-weather-bar .week-weather-night,
+.week-weather-bar .week-weather-stars {
+  left: 0;
+  right: 0;
+}
 .week-weather-night {
   background-color: #b9c6bd;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='14'%3E%3Cg fill='%236c757d'%3E%3Cpath d='M7 1.3l1 2.2 2.2 1-2.2 1L7 7.7l-1-2.2-2.2-1 2.2-1z'/%3E%3Ccircle cx='21' cy='9.5' r='1.2'/%3E%3C/g%3E%3C/svg%3E");

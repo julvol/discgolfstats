@@ -54,10 +54,10 @@ test("week weather: the whole day, rain and wind also by night, with stars", () 
   assert.deepEqual(day.good, [{ from: 480, to: 1020 }]);
   const html = table.getWeekWeatherString(steps);
   // the night's color reaches 1px under the parts on both sides, the stars only on rain and wind
-  assert.ok(html.includes('week-weather-night" style="left: calc(0.00% - 1px); width: calc(33.33% + 2px)"'));
+  assert.ok(html.includes('week-weather-night" style="clip-path: inset(0 calc(66.67% - 1px) 0 calc(0.00% - 1px))"'));
   // white stars only on the rain by night (02:45 to 03:00), not on the fine night
   assert.equal(html.match(/week-weather-stars"/g).length, 2);
-  assert.ok(html.includes('week-weather-stars" style="left: 11.46%; width: 1.04%"'));
+  assert.ok(html.includes('week-weather-stars" style="clip-path: inset(0 87.50% 0 11.46%)"'));
   assert.ok(html.includes('week-weather-swatch week-weather-night"></span>Nacht<'));
 });
 
