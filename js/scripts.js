@@ -1408,7 +1408,8 @@ class StatsTable {
     // the legend only lists what the bars show (empty parts need no explanation)
     const runsOfKind = {
       daylight: ["gap"],
-      "strong-wind": ["strongWind"],
+      // strong wind together with rain also shows the brown stripes
+      "strong-wind": ["strongWind", "bothStrong"],
       // one legend entry for rain with wind of either strength
       both: ["both", "bothStrong"],
     };

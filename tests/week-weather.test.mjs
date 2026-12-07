@@ -143,6 +143,20 @@ test("week weather: the legend only lists what the bars show", () => {
   gap.wind_gusts_10m[gap.time.indexOf("2026-11-25T12:00")] = 50;
   gap.wind_gusts_10m[gap.time.indexOf("2026-11-25T12:45")] = 50;
   assert.ok(legend(gap).includes("Lücke unter 90 Min."));
+
+  // strong wind only together with rain: the brown stripes still get their entry
+  const strongWithRain = makeSteps();
+  const rainy = strongWithRain.time.indexOf("2026-11-26T12:00");
+  strongWithRain.wind_gusts_10m[rainy] = 50;
+  strongWithRain.precipitation[rainy] = 0.5;
+  strongWithRain.precipitation[rainy + 1] = 0.5;
+  assert.deepEqual(legend(strongWithRain), [
+    "Disc Golf-Wetter™",
+    "Windböen >45km/h",
+    "Regen + Windböen",
+    "Nacht",
+    "Jetzt",
+  ]);
 });
 
 test("week weather: the gap color is only drawn for real gaps, without hairlines", () => {
