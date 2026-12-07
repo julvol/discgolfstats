@@ -6,6 +6,7 @@ Visit https://julvol.github.io/discgolfstats/ for the stats.
 
 This tool displays disc golf match csv exports from UDisc on a website hosted on GitHub pages.
 
+- The footer links to the overloaded version [discgolfstats420](#discgolfstats420) ("420"), which links back ("Kein 420").
 - At the top, an activity calendar in the style of GitHub shows on which days of a year (ranked) matches were played, with buttons to switch the year. Hover over or tap a day to see the courses played; clicking it shows the matches of that day. The grid only marks the matches the match list currently shows, so searching e.g. for a course also filters the grid. On narrow screens (phones, tablets in portrait) the boxes shrink so the whole year fits the width.
 - For every match, it shows a section with the total score, deviation from par and scorecard. Click on it to expand it. The scorecard shows 9 holes per row; on big screens an expanded match with more holes gets wider, so up to 18 holes fit in one row.<br>
   <img width="721" height="513" alt="image" src="https://github.com/user-attachments/assets/cbe83374-f7b4-4877-85cb-f9d1b04cb3b5" />
