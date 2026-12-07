@@ -2,7 +2,7 @@
 
 Feature ideas for [discgolfstats](../discgolfstats/). Tick an item off once it's done, and remove items that are no longer wanted.
 
-Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #60); numbers of removed items are not reused.
+Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #61); numbers of removed items are not reused.
 
 ## Charts and trends
 
@@ -32,6 +32,7 @@ Each item has a fixed number that stays the same when other items are added or r
 - [x] **#49 Disc golf weather for the week:** a compact 4-day strip "Wetter in den nächsten 4 Tagen" in an opened course, between the next 90 minutes and the next suitable 90 minutes, marking the daylight hours with disc golf weather (no rain, gusts up to 30 km/h, for at least 90 minutes), rain, wind or both, with a legend.
 - [x] **#50 Current time in the 4-day weather:** a red line in "Wetter in den nächsten 4 Tagen" showing the current time on today's bar, if it is no disc golf weather right now and the time is within the shown hours.
 - [x] **#51 Next disc golf weather in the 4-day weather:** the 90 minutes of "Nächstes Disc Golf-Wetter" marked with a box in "Wetter in den nächsten 4 Tagen".
+- [ ] **#60 Rethink how rain and wind show in the 4-day weather:** when rain joins a longer stretch of wind, the bar is split into rain above and wind below, which makes the wind look weaker during the rain although it is as strong as before. Find a way to show rain, wind (>30 km/h) and strong wind (>45 km/h), alone and combined, so the wind visibly continues and strong wind still stands out. A first try (wind always full height, rain as blue stripes on it, crossed with the brown strong-wind stripes) was reverted because it did not look right.
 
 ## Data upkeep
 
