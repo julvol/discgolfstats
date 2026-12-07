@@ -1783,10 +1783,17 @@ class StatsTable {
   }
 
   // the image of a match for shareMatchImage, as a PNG blob: title, date, result, comment
-  // and scorecard (9 holes per row), in the colors of the match card
+  // and scorecard (9 holes per row), in the colors of the match card.
+  // A page can change its look with window.DISCGOLFSTATS_IMAGE_THEME (discgolfstats420 does,
+  // see its funky.js), all optional: colors (also heading), badgeText (text color per score
+  // class), pad (around everything), padTop (above the title, else pad), headingShadows
+  // ([{ x, y, color }] behind the title and the section names), drawBackground(ctx, width,
+  // height, match), drawBlock(ctx, x, y, w, h, color), drawBadge(ctx, x, y, w, h, color, cls) and
+  // drawOverlay(ctx, width, height, match) (on top of everything).
   getMatchImage(match) {
+    const theme = window.DISCGOLFSTATS_IMAGE_THEME ?? {};
     const SCALE = 2; // sharp on phone screens
-    const PAD = 24; // around everything
+    const PAD = theme.pad ?? 24; // around everything
     const HOLES_PER_ROW = 9;
     const CELL = 34; // width of a hole column
     const BLOCK_PAD = 12; // inside a scorecard block
@@ -1798,6 +1805,7 @@ class StatsTable {
       over: "#fd6c2e", // deviation from par in the result, as in the match card
       under: "#408ce2",
       unranked: "#ffc107",
+      ...theme.colors,
     };
     // the fonts of the page (already loaded, so the canvas can use them)
     const bodyFont = getComputedStyle(document.body).fontFamily;
@@ -1995,14 +2003,28 @@ class StatsTable {
 
     // everything as drawing steps, so the height is known before the canvas is made
     const steps = [];
-    let y = PAD;
-    const text = (string, x, yPos, f, color, align = "left") =>
+    let y = theme.padTop ?? PAD;
+    const text = (string, x, yPos, f, color, align = "left", shadows = []) =>
       steps.push((ctx) => {
         ctx.font = f;
-        ctx.fillStyle = color;
         ctx.textAlign = align;
+        shadows.forEach((shadow) => {
+          ctx.fillStyle = shadow.color;
+          ctx.fillText(string, x + shadow.x, yPos + shadow.y);
+        });
+        ctx.fillStyle = color;
         ctx.fillText(string, x, yPos);
       });
+    const heading = (string, x, yPos, f) =>
+      text(
+        string,
+        x,
+        yPos,
+        f,
+        COLORS.heading ?? COLORS.text,
+        "left",
+        theme.headingShadows,
+      );
     const roundRect = (x, yPos, w, h, r, color) =>
       steps.push((ctx) => {
         ctx.fillStyle = color;
@@ -2036,7 +2058,7 @@ class StatsTable {
     };
 
     y += 22;
-    text(title, PAD, y, fonts.title, COLORS.text);
+    heading(title, PAD, y, fonts.title);
     y += 24;
     iconLine(dateLine, y, fonts.date, COLORS.muted);
     if (match.unranked) {
@@ -2051,7 +2073,7 @@ class StatsTable {
     }
 
     y += 34;
-    text("Ergebnis", PAD, y, fonts.section, COLORS.text);
+    heading("Ergebnis", PAD, y, fonts.section);
     y += 6;
     // the circles are centered on the capital letters of the names (not on their baseline),
     // and so is the place inside them
@@ -2100,7 +2122,7 @@ class StatsTable {
     }
 
     y += 36;
-    text("Scorecard", PAD, y, fonts.section, COLORS.text);
+    heading("Scorecard", PAD, y, fonts.section);
     y += 12;
 
     const badgeColors = Object.fromEntries(
@@ -2121,7 +2143,10 @@ class StatsTable {
       const top = y;
       const height =
         BLOCK_PAD * 2 + headerRows.length * 22 + 9 + players.length * 30;
-      roundRect(PAD, top, blockWidth(to - from), height, 8, COLORS.block);
+      if (theme.drawBlock) {
+        const w = blockWidth(to - from);
+        steps.push((ctx) => theme.drawBlock(ctx, PAD, top, w, height, COLORS.block));
+      } else roundRect(PAD, top, blockWidth(to - from), height, 8, COLORS.block);
       const holeX = (i) =>
         PAD + BLOCK_PAD + labelWidth + (i - from) * CELL + CELL / 2;
 
@@ -2153,13 +2178,18 @@ class StatsTable {
           const score = p.holes[i];
           const cls =
             score === "-" ? "par" : this.getScoreClass(score - par.holes[i]);
-          roundRect(holeX(i) - 15, rowY + 3, 30, 24, 6, badgeColors[cls]);
+          if (theme.drawBadge) {
+            const [bx, by] = [holeX(i) - 15, rowY + 3];
+            steps.push((ctx) =>
+              theme.drawBadge(ctx, bx, by, 30, 24, badgeColors[cls], cls),
+            );
+          } else roundRect(holeX(i) - 15, rowY + 3, 30, 24, 6, badgeColors[cls]);
           text(
             String(score),
             holeX(i),
             rowY + 20,
             fonts.badge,
-            COLORS.text,
+            theme.badgeText?.[cls] ?? COLORS.text,
             "center",
           );
         }
@@ -2177,10 +2207,22 @@ class StatsTable {
     canvas.height = Math.ceil(y) * SCALE;
     const ctx = canvas.getContext("2d");
     ctx.scale(SCALE, SCALE);
-    ctx.fillStyle = COLORS.background;
-    ctx.fillRect(0, 0, contentWidth + 2 * PAD, y);
+    const width = contentWidth + 2 * PAD;
+    if (theme.drawBackground) {
+      ctx.save();
+      theme.drawBackground(ctx, width, y, match);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = COLORS.background;
+      ctx.fillRect(0, 0, width, y);
+    }
     ctx.textBaseline = "alphabetic";
     steps.forEach((step) => step(ctx));
+    if (theme.drawOverlay) {
+      ctx.save();
+      theme.drawOverlay(ctx, width, y, match);
+      ctx.restore();
+    }
 
     // a blob right away (canvas.toBlob would wait)
     const data = atob(canvas.toDataURL("image/png").split(",")[1]);
