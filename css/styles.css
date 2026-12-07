@@ -8219,8 +8219,8 @@ textarea.form-control-lg {
   );
   --weather-rain-stripes: repeating-linear-gradient(
     -45deg,
-    var(--weather-rain) 0 2px,
-    transparent 2px 5px
+    var(--weather-rain) 0 4px,
+    transparent 4px 10px
   );
   --weather-rain-on-wind: var(--weather-rain-stripes), var(--weather-wind);
   --weather-rain-on-strong-wind: var(--weather-rain-stripes),
