@@ -1409,8 +1409,7 @@ class StatsTable {
     const runsOfKind = {
       daylight: ["gap"],
       "strong-wind": ["strongWind"],
-      // one legend entry for rain with wind of either strength
-      both: ["both", "bothStrong"],
+      "both-strong": ["bothStrong"],
     };
     const isShown = (kind) =>
       kind === "now"
@@ -1496,6 +1495,7 @@ class StatsTable {
                       ["wind", "Windböen >30km/h"],
                       ["strong-wind", "Windböen >45km/h"],
                       ["both", "Regen + Windböen"],
+                      ["both-strong", "Regen + Windböen >45km/h"],
                       ["daylight", "Lücke unter 90 Min."],
                       ["night", "Nacht"],
                       ["next-box", "Nächstes Disc Golf-Wetter™"],

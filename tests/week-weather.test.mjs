@@ -103,9 +103,11 @@ test("week weather: gusts over 45 km/h are strong wind, exactly 45 is not", () =
   assert.deepEqual(day.wind, []);
   const html = table.getWeekWeatherString(steps);
   assert.ok(html.includes(">Windböen >45km/h<"));
-  // rain with strong wind shares the one legend entry, with the plain swatch
-  assert.ok(html.includes('week-weather-swatch week-weather-both"></span>Regen + Windböen<'));
-  assert.ok(!html.includes("week-weather-swatch week-weather-both-strong"));
+  // rain with strong wind has its own legend entry (crossed stripes)
+  assert.ok(
+    html.includes('week-weather-swatch week-weather-both-strong"></span>Regen + Windböen >45km/h<'),
+  );
+  assert.ok(!html.includes('week-weather-swatch week-weather-both"></span>'));
   assert.ok(!html.includes(">Windböen >30km/h<"));
 
   steps.wind_gusts_10m[step] = 45;
