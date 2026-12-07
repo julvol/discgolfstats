@@ -11659,6 +11659,94 @@ html {
 }
 
 
+/* "Gespielte Zeit": one column per month (see getPlayedTimeString). The HTML has the newest
+   month first and the row runs right to left, so a long history starts scrolled to the
+   newest months. Bars in the gray of the played days of the activity calendar. */
+.played-time-chart {
+  display: flex;
+  flex-direction: row-reverse;
+  max-width: 480px;
+  margin-bottom: 1rem;
+  padding-top: 1.2rem; /* room for the value above the highest bar */
+  overflow-x: auto;
+}
+
+.played-time-month {
+  flex: 1 0 30px;
+  max-width: 44px;
+  padding: 0 2px; /* a gap between the bars; the whole column is the hover target */
+  cursor: pointer;
+}
+
+/* few months: packed to the left (an auto margin, unlike justify-content, keeps all months
+   reachable when they overflow) */
+.played-time-month:first-child {
+  margin-right: auto;
+}
+
+.played-time-month:focus {
+  outline: none;
+}
+
+.played-time-month:focus-visible {
+  outline: 2px solid #408ce2;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.played-time-plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 90px;
+  border-bottom: 1px solid #b9b0a5;
+}
+
+.played-time-bar {
+  background-color: #6c757d;
+  border-radius: 4px 4px 0 0;
+}
+
+.played-time-month:hover .played-time-bar,
+.played-time-month:focus-visible .played-time-bar {
+  background-color: #495057;
+}
+
+.played-time-value {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.played-time-value-start {
+  left: 0;
+  transform: none;
+}
+
+.played-time-value-end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.played-time-label {
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  color: #6c757d;
+  white-space: nowrap;
+}
+
+.played-time-year {
+  font-size: 10px;
+}
+
 /* player names in the results of a match card: link to the player's stats */
 .player-link,
 .player-link:hover,

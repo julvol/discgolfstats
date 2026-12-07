@@ -2704,8 +2704,11 @@ class StatsTable {
 
   formatDuration(start, end) {
     const diffMs = end - start; // difference in milliseconds
+    return this.formatMinutes(Math.floor(diffMs / (1000 * 60)));
+  }
 
-    const totalMinutes = Math.floor(diffMs / (1000 * 60));
+  // e.g. 125 -> "2h05min" (the format of a match's duration)
+  formatMinutes(totalMinutes) {
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
 
@@ -3399,6 +3402,7 @@ class StatsTable {
                     ).join("")}
                   </tbody>
                 </table>
+                ${this.getPlayedTimeString(player)}
                 ${this.getPlayingPartnersString(player)}`;
 
     // share text: the number of matches and the PB per layout
@@ -3419,6 +3423,128 @@ class StatsTable {
           </div>`;
 
     document.getElementById("playersAccordion").innerHTML += playerString;
+  }
+
+  // Played time: the summed duration (start to end) of the player's ranked matches, in
+  // total and per month, from the month of their first match to the month of `now`
+  // (months without a match included, with 0 minutes)
+  getPlayedTime(name, now = new Date()) {
+    const perMonth = new Map(); // "year-month" -> { minutes, matches }
+    let totalMinutes = 0;
+    let first = null;
+    Object.values(this.matches).forEach((match) => {
+      if (match.unranked || !(name in match.players)) return;
+      const minutes = Math.floor((match.endTime - match.startTime) / 60000);
+      if (!(minutes >= 0)) return; // missing or broken times
+      totalMinutes += minutes;
+      const start = match.startTime;
+      const key = `${start.getFullYear()}-${start.getMonth()}`;
+      const entry = perMonth.get(key) ?? { minutes: 0, matches: 0 };
+      entry.minutes += minutes;
+      entry.matches++;
+      perMonth.set(key, entry);
+      if (first === null || start < first) first = start;
+    });
+
+    const months = [];
+    if (first !== null) {
+      const end = now > first ? now : first;
+      for (
+        let year = first.getFullYear(), month = first.getMonth();
+        year < end.getFullYear() ||
+        (year === end.getFullYear() && month <= end.getMonth());
+        month === 11 ? (year++, (month = 0)) : month++
+      ) {
+        const entry = perMonth.get(`${year}-${month}`);
+        months.push({
+          year,
+          month, // 0 = January
+          minutes: entry?.minutes ?? 0,
+          matches: entry?.matches ?? 0,
+        });
+      }
+    }
+    return { totalMinutes, months };
+  }
+
+  getPlayedTimeString(player) {
+    const { totalMinutes, months } = this.getPlayedTime(player.name);
+    if (months.length === 0) return "";
+
+    const MONTHS = [
+      "Jan",
+      "Feb",
+      "Mär",
+      "Apr",
+      "Mai",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Dez",
+    ];
+    const MONTHS_LONG = [
+      "Januar",
+      "Februar",
+      "März",
+      "April",
+      "Mai",
+      "Juni",
+      "Juli",
+      "August",
+      "September",
+      "Oktober",
+      "November",
+      "Dezember",
+    ];
+    const max = Math.max(...months.map((m) => m.minutes));
+    // only the best month gets its value on the bar (the newest one if tied); the others on hover
+    const maxIndex = months.map((m) => m.minutes).lastIndexOf(max);
+
+    // newest month first in the HTML: the row is laid out right to left (row-reverse), so
+    // when there are too many months to fit, it starts scrolled to the newest ones
+    const columns = months
+      .map((m, i) => {
+        const height = max > 0 ? (m.minutes / max) * 100 : 0;
+        const popover = `<b>${MONTHS_LONG[m.month]} ${m.year}</b><br>${
+          m.matches === 0
+            ? "nicht gespielt"
+            : `${this.formatMinutes(m.minutes)} in ${m.matches} ${m.matches === 1 ? "Partie" : "Partien"}`
+        }`;
+        // the year below the first and the newest month and every January
+        const yearLabel =
+          i === 0 || i === months.length - 1 || m.month === 0
+            ? m.year
+            : "&nbsp;";
+        // the value of the first / newest month is aligned to its outer edge, so it stays inside
+        const valueSide =
+          months.length === 1
+            ? ""
+            : i === 0
+              ? " played-time-value-start"
+              : i === months.length - 1
+                ? " played-time-value-end"
+                : "";
+        return `
+                    <div class="played-time-month" ${this.getPopoverAttributes(popover)}
+                      aria-label="${MONTHS_LONG[m.month]} ${m.year}: ${m.matches === 0 ? "nicht gespielt" : this.formatMinutes(m.minutes)}">
+                      <div class="played-time-plot">
+                        ${i === maxIndex && max > 0 ? `<span class="played-time-value${valueSide}">${this.formatMinutes(m.minutes)}</span>` : ""}
+                        ${m.minutes > 0 ? `<div class="played-time-bar" style="height: ${height}%;"></div>` : ""}
+                      </div>
+                      <div class="played-time-label">${MONTHS[m.month]}</div>
+                      <div class="played-time-label played-time-year">${yearLabel}</div>
+                    </div>`;
+      })
+      .reverse()
+      .join("");
+
+    return `
+                <h5>Gespielte Zeit: ${this.formatMinutes(totalMinutes)}</h5>
+                <div class="played-time-chart" role="group" aria-label="Gespielte Zeit pro Monat">${columns}
+                </div>`;
   }
 
   // Playing partners (open item #29): who a player played with, by the number of shared
