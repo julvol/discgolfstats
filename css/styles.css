@@ -8209,22 +8209,6 @@ textarea.form-control-lg {
   --weather-rain: #1971c2;
   --weather-wind: #f59f00;
   --weather-strong-wind: #8f3f00;
-  /* wind is always the amber base over the whole height, so it does not seem to
-     get weaker when rain joins it: gusts over 45 km/h = brown stripes rising to
-     the right, rain on top of the wind = blue stripes the other way, both = crossed */
-  --weather-strong-on-wind: repeating-linear-gradient(
-    45deg,
-    var(--weather-strong-wind) 0 2px,
-    var(--weather-wind) 2px 5px
-  );
-  --weather-rain-stripes: repeating-linear-gradient(
-    -45deg,
-    var(--weather-rain) 0 4px,
-    transparent 4px 10px
-  );
-  --weather-rain-on-wind: var(--weather-rain-stripes), var(--weather-wind);
-  --weather-rain-on-strong-wind: var(--weather-rain-stripes),
-    var(--weather-strong-on-wind);
 }
 .weather-badge {
   font-size: 0.7rem;
@@ -8321,15 +8305,34 @@ textarea.form-control-lg {
 .week-weather-wind {
   background-color: var(--weather-wind);
 }
-/* stripes on the wind color, see --weather-strong-on-wind */
-.week-weather-strong-wind {
-  background: var(--weather-strong-on-wind);
-}
+/* rain and wind: the bar split horizontally into both colors */
 .week-weather-both {
-  background: var(--weather-rain-on-wind);
+  background: linear-gradient(
+    to bottom,
+    var(--weather-rain) 50%,
+    var(--weather-wind) 50%
+  );
 }
+/* gusts over 45 km/h: brown stripes on the wind color */
+.week-weather-strong-wind {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--weather-strong-wind) 0 2px,
+    var(--weather-wind) 2px 5px
+  );
+}
+/* rain above, strong wind below */
 .week-weather-both-strong {
-  background: var(--weather-rain-on-strong-wind);
+  background: linear-gradient(
+      to bottom,
+      var(--weather-rain) 50%,
+      transparent 50%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      var(--weather-strong-wind) 0 2px,
+      var(--weather-wind) 2px 5px
+    );
 }
 /* the night: a little darker than the disc golf weather, with gray stars;
    rain and wind by night get a darker shade and white stars on top */
@@ -12011,11 +12014,24 @@ td > .record-rank {
   background-color: var(--weather-wind);
 }
 .course-map-pin-strong-wind {
-  background: var(--weather-strong-on-wind);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--weather-strong-wind) 0 2px,
+    var(--weather-wind) 2px 5px
+  );
 }
 .course-map-pin-both {
-  background: var(--weather-rain-on-wind);
+  background: linear-gradient(
+    to bottom,
+    var(--weather-rain) 50%,
+    var(--weather-wind) 50%
+  );
 }
 .course-map-pin-both-strong {
-  background: var(--weather-rain-on-strong-wind);
+  background: linear-gradient(to bottom, var(--weather-rain) 50%, transparent 50%),
+    repeating-linear-gradient(
+      45deg,
+      var(--weather-strong-wind) 0 2px,
+      var(--weather-wind) 2px 5px
+    );
 }
