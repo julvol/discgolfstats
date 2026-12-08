@@ -3584,7 +3584,7 @@ class StatsTable {
       .map((m, i) => {
         const height = (m.minutes / top) * 100;
         // a month with matches gets a button that shows them in the match list
-        // (see setupPlayedTimeFilter)
+        // (see setupPlayedTimeFilter), looking like "Zur Partie" in the score history chart
         const filterValue = this.escapeHtml(
           `${player.name} ${String(m.month + 1).padStart(2, "0")}.${m.year}`,
         );
@@ -3592,8 +3592,7 @@ class StatsTable {
           m.matches === 0
             ? "nicht gespielt"
             : `${this.formatMinutes(m.minutes)} in ${m.matches} ${m.matches === 1 ? "Partie" : "Partien"}
-              <br><button type="button" class="btn btn-sm btn-secondary mt-2 played-time-filter" data-match-filter="${filterValue}">
-                ${m.matches === 1 ? "Partie" : "Partien"} anzeigen</button>`
+              <br><button type="button" class="btn btn-link btn-sm p-0 score-history-goto played-time-filter" data-match-filter="${filterValue}">${m.matches === 1 ? "Partie" : "Partien"} anzeigen</button>`
         }`;
         // the year below the first and the newest month and every January
         const yearLabel =
