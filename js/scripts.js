@@ -427,13 +427,21 @@ class StatsTable {
 
     // popover content inline style is restricted by Bootstrap; allow inline styles on <span> only
     bootstrap.Popover.Default.allowList.span = ["style"];
+    // the "Partien anzeigen" button in the popovers of the played time
+    bootstrap.Popover.Default.allowList.button = ["type", "data-match-filter"];
 
     // initialize popovers once all player HTML exists
     document
       .querySelectorAll(
         '#playersAccordion [data-bs-toggle="popover"], #coursesAccordion [data-bs-toggle="popover"], #partien-container [data-bs-toggle="popover"]',
       )
-      .forEach((el) => new bootstrap.Popover(el));
+      .forEach((el) =>
+        el.classList.contains("played-time-month")
+          ? // a short delay before hiding, so the mouse can get to the button in the popover
+            new bootstrap.Popover(el, { delay: { show: 0, hide: 150 } })
+          : new bootstrap.Popover(el),
+      );
+    this.setupPlayedTimeFilter();
 
     // show the distribution cells of a match only while its scorecard is expanded
     const setDistributionCellsVisible = (collapseElement, visible) => {
@@ -491,6 +499,51 @@ class StatsTable {
             (variant.dataset.variant === "on") !== e.target.checked,
           ),
         );
+    });
+  }
+
+  // The popover of a month in the played time of a player has a button "Partien anzeigen":
+  // it puts the player and the month into the match filter and scrolls up to the matches.
+  // The popover opens on hover, so it has to stay open while the mouse is on it.
+  setupPlayedTimeFilter() {
+    const months = document.querySelectorAll(
+      '#playersAccordion .played-time-month[data-bs-toggle="popover"]',
+    );
+    months.forEach((month) => {
+      month.addEventListener("inserted.bs.popover", () => {
+        const tip = document.getElementById(
+          month.getAttribute("aria-describedby"),
+        );
+        if (!tip || tip.dataset.keepOpen) return;
+        tip.dataset.keepOpen = "true";
+        // Bootstrap's hover trigger listens for mouseover / mouseout on the month: tell it
+        // that the mouse is still "on" it while it is on the popover
+        tip.addEventListener("mouseenter", () =>
+          month.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
+        );
+        tip.addEventListener("mouseleave", () =>
+          month.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })),
+        );
+      });
+    });
+
+    // keep the focus on the month (it keeps a tapped popover open) until the click
+    document.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".played-time-filter")) e.preventDefault();
+    });
+    document.addEventListener("click", (e) => {
+      const button = e.target.closest(".played-time-filter");
+      if (!button) return;
+      months.forEach((month) => bootstrap.Popover.getInstance(month)?.hide());
+      this.setMatchFilter(button.dataset.matchFilter);
+      // the filter is above the matches, below the fixed navbar
+      const filter = document.getElementById("matchFilterBox");
+      const navHeight = document.getElementById("mainNav")?.offsetHeight ?? 0;
+      window.scrollTo({
+        top:
+          filter.getBoundingClientRect().top + window.scrollY - navHeight - 16,
+        behavior: "smooth",
+      });
     });
   }
 
@@ -3552,10 +3605,17 @@ class StatsTable {
     const columns = months
       .map((m, i) => {
         const height = (m.minutes / top) * 100;
+        // a month with matches gets a button that shows them in the match list
+        // (see setupPlayedTimeFilter)
+        const filterValue = this.escapeHtml(
+          `${player.name} ${String(m.month + 1).padStart(2, "0")}.${m.year}`,
+        );
         const popover = `<b>${MONTHS_LONG[m.month]} ${m.year}</b><br>${
           m.matches === 0
             ? "nicht gespielt"
-            : `${this.formatMinutes(m.minutes)} in ${m.matches} ${m.matches === 1 ? "Partie" : "Partien"}`
+            : `${this.formatMinutes(m.minutes)} in ${m.matches} ${m.matches === 1 ? "Partie" : "Partien"}
+              <br><button type="button" class="btn btn-sm btn-secondary mt-2 played-time-filter" data-match-filter="${filterValue}">
+                ${m.matches === 1 ? "Partie" : "Partien"} anzeigen</button>`
         }`;
         // the year below the first and the newest month and every January
         const yearLabel =
