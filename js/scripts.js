@@ -435,12 +435,7 @@ class StatsTable {
       .querySelectorAll(
         '#playersAccordion [data-bs-toggle="popover"], #coursesAccordion [data-bs-toggle="popover"], #partien-container [data-bs-toggle="popover"]',
       )
-      .forEach((el) =>
-        el.classList.contains("played-time-month")
-          ? // a short delay before hiding, so the mouse can get to the button in the popover
-            new bootstrap.Popover(el, { delay: { show: 0, hide: 150 } })
-          : new bootstrap.Popover(el),
-      );
+      .forEach((el) => new bootstrap.Popover(el));
     this.setupPlayedTimeFilter();
 
     // show the distribution cells of a match only while its scorecard is expanded
@@ -504,30 +499,13 @@ class StatsTable {
 
   // The popover of a month in the played time of a player has a button "Partien anzeigen":
   // it puts the player and the month into the match filter and scrolls up to the matches.
-  // The popover opens on hover, so it has to stay open while the mouse is on it.
+  // To reach the button, click / tap the month first: the focus keeps its popover open.
   setupPlayedTimeFilter() {
     const months = document.querySelectorAll(
       '#playersAccordion .played-time-month[data-bs-toggle="popover"]',
     );
-    months.forEach((month) => {
-      month.addEventListener("inserted.bs.popover", () => {
-        const tip = document.getElementById(
-          month.getAttribute("aria-describedby"),
-        );
-        if (!tip || tip.dataset.keepOpen) return;
-        tip.dataset.keepOpen = "true";
-        // Bootstrap's hover trigger listens for mouseover / mouseout on the month: tell it
-        // that the mouse is still "on" it while it is on the popover
-        tip.addEventListener("mouseenter", () =>
-          month.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
-        );
-        tip.addEventListener("mouseleave", () =>
-          month.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })),
-        );
-      });
-    });
 
-    // keep the focus on the month (it keeps a tapped popover open) until the click
+    // keep the focus on the month (it keeps the popover open) until the click
     document.addEventListener("mousedown", (e) => {
       if (e.target.closest(".played-time-filter")) e.preventDefault();
     });
