@@ -5,7 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
-const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "discgolfstats");
+const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // the StatsTable class from scripts.js, created with the same arguments as in index.html
 export function loadStatsTable() {

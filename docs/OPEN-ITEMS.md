@@ -1,6 +1,6 @@
 # Open Items
 
-Feature ideas for [discgolfstats](../discgolfstats/). Tick an item off once it's done, and remove items that are no longer wanted.
+Feature ideas for [discgolfstats](https://julvol.github.io/discgolfstats/). Tick an item off once it's done, and remove items that are no longer wanted.
 
 Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #63); numbers of removed items are not reused.
 

@@ -11,13 +11,13 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
-const original = read("discgolfstats/index.html");
-const funky = read("discgolfstats420/index.html");
+const original = read("index.html");
+const funky = read("420/index.html");
 
 test("discgolfstats420 has every id of discgolfstats", () => {
   const funkyIds = ids(funky);
   const missing = [...ids(original)].filter((id) => !funkyIds.has(id));
-  assert.deepEqual(missing, [], "add these elements to discgolfstats420/index.html");
+  assert.deepEqual(missing, [], "add these elements to 420/index.html");
 });
 
 test("discgolfstats420 loads the same Google Sheet", () => {
@@ -26,11 +26,11 @@ test("discgolfstats420 loads the same Google Sheet", () => {
 });
 
 test("every local file discgolfstats420 refers to exists", () => {
-  const dir = path.join(ROOT, "discgolfstats420");
+  const dir = path.join(ROOT, "420");
   const local = [...funky.matchAll(/\s(?:src|href)="([^"#]+)"/g)]
     .map((m) => m[1])
     .filter((url) => !/^(https?:|mailto:)/.test(url));
-  const manifest = JSON.parse(read("discgolfstats420/manifest.webmanifest"));
+  const manifest = JSON.parse(read("420/manifest.webmanifest"));
   local.push(...manifest.icons.map((icon) => icon.src));
   const missing = local.filter((url) => !fs.existsSync(path.join(dir, url)));
   assert.deepEqual(missing, []);

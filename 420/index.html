@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
   discgolfstats420: the same site as discgolfstats, completely overloaded.
-  The features come from ../discgolfstats/ (scripts.js, styles.css, course_data), so both
+  The features come from the main site one folder up, ../ (scripts.js, styles.css, course_data), so both
   sites always have the same ones. Only the look is added here: css/funky.css, js/funky.js.
-  This page needs the same ids as ../discgolfstats/index.html (tests/funky-site.test.mjs).
+  This page needs the same ids as ../index.html (tests/funky-site.test.mjs).
 -->
 <html lang="de">
   <head>
@@ -13,11 +13,11 @@
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
     <title>discgolfstats420</title>
-    <link rel="icon" type="image/x-icon" href="../discgolfstats/assets/favicon.ico" />
+    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
     <!-- Installable app (see manifest.webmanifest and sw.js)-->
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#ff2bd6" />
-    <link rel="apple-touch-icon" href="../discgolfstats/assets/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="discgolfstats420" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -37,7 +37,7 @@
       rel="stylesheet"
     />
     <!-- the theme of discgolfstats (includes Bootstrap), then the overload on top -->
-    <link href="../discgolfstats/css/styles.css" rel="stylesheet" />
+    <link href="../css/styles.css" rel="stylesheet" />
     <link href="css/funky.css" rel="stylesheet" />
   </head>
   <body id="page-top" class="d-flex flex-column min-vh-100">
@@ -244,7 +244,7 @@
     <div class="copyright py-4 text-center text-white mt-auto">
       <div class="container d-flex flex-column flex-lg-row justify-content-between align-items-center gap-1">
         <small>&copy; 2026 julvol</small>
-        <small><a href="../discgolfstats/"><i class="fas fa-arrow-up-right-from-square"></i>Kein 420</a> &middot; <a href="https://github.com/julvol/julvol.github.io" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>GitHub</a> &middot; <a href="https://udisc.com/courses" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>UDisc</a></small>
+        <small><a href="../"><i class="fas fa-arrow-up-right-from-square"></i>Kein 420</a> &middot; <a href="https://github.com/julvol/discgolfstats" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>GitHub</a> &middot; <a href="https://udisc.com/courses" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>UDisc</a></small>
       </div>
     </div>
 
@@ -253,9 +253,9 @@
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
       // the course data of discgolfstats (see loadReferenceData in scripts.js)
-      window.DISCGOLFSTATS_DATA_BASE = "../discgolfstats/";
+      window.DISCGOLFSTATS_DATA_BASE = "../";
     </script>
-    <script src="../discgolfstats/js/scripts.js"></script>
+    <script src="../js/scripts.js"></script>
     <script src="js/funky.js"></script>
     <script>
       const discgolfstatsTable = new StatsTable(

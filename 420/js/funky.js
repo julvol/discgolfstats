@@ -1,4 +1,4 @@
-// discgolfstats420: the moving extras on top of ../discgolfstats/js/scripts.js.
+// discgolfstats420: the moving extras on top of ../js/scripts.js.
 // Decoration only: nothing here changes what the site shows or does.
 // - the letters of the section headings dance (spans with --i, see .funky-letter)
 // - a trail of sparkles follows the mouse; a tap bursts a few

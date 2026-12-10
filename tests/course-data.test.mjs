@@ -1,4 +1,4 @@
-// Checks of the hand-maintained files in discgolfstats/course_data. They need no internet.
+// Checks of the hand-maintained files in course_data/. They need no internet.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readCsv, readHoleLengths, layoutKey } from "./helpers.mjs";

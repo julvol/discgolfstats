@@ -1,10 +1,10 @@
-// Service worker of discgolfstats420: the one of discgolfstats (../discgolfstats/sw.js), with
-// its own cache, the shared files from ../discgolfstats/ and the funky files of this site.
+// Service worker of discgolfstats420: the one of discgolfstats (../sw.js), with
+// its own cache, the shared files from the main site one folder up (../) and the funky files of this site.
 // (It has to be in this folder: a service worker only controls the pages in its own folder.)
 
 self.DISCGOLFSTATS_SW = {
   cache: "discgolfstats420",
-  sharedBase: "../discgolfstats/",
+  sharedBase: "../",
   siteFiles: ["css/funky.css", "js/funky.js"],
   cdnFiles: [
     [
@@ -14,4 +14,4 @@ self.DISCGOLFSTATS_SW = {
   ],
 };
 
-importScripts("../discgolfstats/sw.js");
+importScripts("../sw.js");

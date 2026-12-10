@@ -8,8 +8,8 @@
 // - The Google Sheet is not handled here: scripts.js keeps the last data in
 //   localStorage and shows it when the sheet can't be loaded.
 //
-// discgolfstats420 uses this file too (its sw.js sets self.DISCGOLFSTATS_SW and imports it):
-// its own cache, the shared files from ../discgolfstats/ and its own extra files.
+// discgolfstats420 (in 420/) uses this file too (its sw.js sets self.DISCGOLFSTATS_SW and imports it):
+// its own cache, the shared files from ../ and its own extra files.
 
 const SW_CONFIG = self.DISCGOLFSTATS_SW ?? {};
 
@@ -87,8 +87,13 @@ self.addEventListener("fetch", (event) => {
 async function networkFirst(event) {
   const request = event.request;
   const cache = await caches.open(CACHE);
-  // ?partie=..., ?spieler=... etc. all show the same page
-  const cacheKey = request.mode === "navigate" ? "./" : request;
+  // ?partie=..., ?spieler=... etc. all show the same page, stored as "./". Only the start page of this
+  // service worker: 420/ is inside the scope of the main site's one until its own is installed, and
+  // must not replace the main page in the cache.
+  const startPage = new URL("./", self.registration.scope).pathname;
+  const path = new URL(request.url).pathname;
+  const isStart = path === startPage || path === `${startPage}index.html`;
+  const cacheKey = request.mode === "navigate" && isStart ? "./" : request;
 
   const fromNetwork = fetch(request).then((response) => {
     if (response.ok) {
