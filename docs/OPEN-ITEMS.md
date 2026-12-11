@@ -2,7 +2,7 @@
 
 Feature ideas for [discgolfstats](https://julvol.github.io/discgolfstats/). Tick an item off once it's done, and remove items that are no longer wanted.
 
-Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #63); numbers of removed items are not reused.
+Each item has a fixed number that stays the same when other items are added or removed. New items get the next free number (currently #64); numbers of removed items are not reused.
 
 ## Charts and trends
 
@@ -26,6 +26,7 @@ Each item has a fixed number that stays the same when other items are added or r
 - [x] **#38 Wider scorecard on big screens:** an expanded match with more than 9 holes gets wider on big screens (the same width for all of them), so its scorecard shows up to 18 holes per row instead of 9.
 - [x] **#48 Course map:** a small map above the course list with a pin per course (outline: white = played, black = unplayed; fill: the weather of the next 90 minutes in the 4-day weather colors); tapping a pin opens that course. Leaflet with OpenStreetMap tiles; the view fits the played courses.
 - [ ] **#62 Push notification for the weekly streak:** a push notification on the phone (installed app, Android) when the own running weekly streak ("Längste Wochen-Serie") has no match yet this week on Friday. GitHub Pages can't send anything by itself, so: a button in the app (e.g. "Benachrichtigungen aktivieren") asks for permission and shows the push subscription, which is stored as a repository secret (never in the public code); a scheduled GitHub Actions workflow (e.g. Friday 9:00) loads the Google Sheet, works out the streak like the website and sends a Web Push (VAPID keys also as secrets) if the streak is running but this week is still open; `sw.js` shows it and opens the records when tapped. Scheduled runs can be 10–60 minutes late (fine here). Rejected alternative: Periodic Background Sync in the app alone (Chrome decides whether and how often it runs, so the reminder could just not come). Still open: the time, only for me or for the other players too, maybe a second reminder on Sunday.
+- [ ] **#63 Link previews:** Open Graph tags, so a shared link to https://julvol.github.io/discgolfstats/ shows a proper preview in messengers, as on the [landing page](https://julvol.github.io/): title "discgolfstats", description "Statistiken meiner Disc Golf-Partien." (also for the empty `description` tag) and a 1200×630 image with the app icon and ".discgolfstats." in Montserrat on the peach background with dark brown bands ([suggestion](link-preview-suggestion.png)). The image is a static copy and has to be redrawn if the icon changes. Links with `?partie=…` etc. get the same general preview (crawlers don't run the script).
 
 ## Match details
 
