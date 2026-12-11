@@ -2758,8 +2758,17 @@ class StatsTable {
     return group.filter((h) => !isSame(h));
   }
 
+  // UDisc writes the times as "2026-11-14 1430" (older exports, local time) or
+  // "2026-12-11 0846+0100" (newer exports, with the UTC offset); both become a Date,
+  // which is shown in the viewer's local time like before (no time zone shown)
   formatCsvTimeAsDate(time) {
-    return new Date(time.replace(/(\d{2})(\d{2})$/, "$1:$2"));
+    const parts = String(time)
+      .trim()
+      .match(/^(\d{4}-\d{2}-\d{2}) (\d{2})(\d{2})(?:([+-]\d{2}):?(\d{2}))?$/);
+    if (!parts) return new Date(time);
+    const [, day, hours, minutes, offsetHours, offsetMinutes] = parts;
+    const offset = offsetHours ? `${offsetHours}:${offsetMinutes}` : "";
+    return new Date(`${day}T${hours}:${minutes}${offset}`);
   }
 
   howManyHolesHasLayout(row) {

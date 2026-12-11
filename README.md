@@ -69,6 +69,7 @@ node --test
 - [played-time.test.mjs](tests/played-time.test.mjs) checks the played time of a player, in total and per month, with made-up matches.
 - [last-activity.test.mjs](tests/last-activity.test.mjs) checks the last activity of a player with made-up matches.
 - [week-weather.test.mjs](tests/week-weather.test.mjs) checks the 4-day disc golf weather of a course with a made-up forecast.
+- [csv-time.test.mjs](tests/csv-time.test.mjs) checks that the start and end times of the UDisc export are read in both formats: older exports without time zone (`2026-11-14 1430`, local time) and newer ones with the UTC offset (`2026-12-11 0846+0100`).
 - [comments.test.mjs](tests/comments.test.mjs) checks how comment rows and the "Unranked" mark are read, and that unranked matches don't count for the records.
 
 The tests also run automatically on GitHub ([.github/workflows/tests.yml](.github/workflows/tests.yml)): on every push, and once a day because new rounds go into the Google Sheet without a commit. GitHub sends an email when they fail. They can also be started by hand with "Run workflow" on the Actions tab.
