@@ -52,6 +52,26 @@ It has the same features because it uses the scripts, styles and course data of 
 9. For the weather of a match, add the coordinates of each course to [course_coordinates.csv](course_data/course_coordinates.csv): one line per course (all layouts share it), latitude and longitude with a dot as decimal separator, e.g. `My Course,50.7753,6.0839`. Courses with empty coordinates just show no weather.
 10. To list the standard layout of a course first (in the course list and in the player's "Gespielte Partien" and "Letzte Ergebnisse"), add it to [standard_layouts.csv](course_data/standard_layouts.csv): one line per course with exactly one layout, e.g. `My Course,Main`. An empty layout means no standard layout; the other layouts keep their usual order.
 
+## Email reminder for the weekly streak
+
+Players whose weekly streak (2 weeks or more) is still running, but who have no ranked match yet this week, can get an email when the website starts to show the streak in red: in the night from Thursday to Friday, shortly after 0:00 German time. The workflow [streak-reminder.yml](.github/workflows/streak-reminder.yml) runs [streak-reminder.mjs](reminder/streak-reminder.mjs) for that. It only knows the matches that are in the Google Sheet by then. GitHub can start it late.
+
+To set it up:
+
+1. Choose a Gmail account as the sender (better not your private one: the players see its address, and their replies go there). Turn on 2-step verification and create an [app password](https://myaccount.google.com/apppasswords). For another provider, also set the repository variable `MAIL_SERVER`, e.g. `smtps://mail.example.org:465`.
+2. In the repository, go to Settings → Secrets and variables → Actions and add three repository secrets:
+   - `MAIL_USER`: the address of the sender
+   - `MAIL_PASSWORD`: the app password
+   - `REMINDER_EMAILS`: one line per player who agreed to get the emails, with the name exactly as in the Google Sheet. Players who are not listed get nothing.
+     ```
+     Anna: anna@example.org
+     Ben: ben@example.org
+     ```
+3. In a fork, change the links at the top of [streak-reminder.mjs](reminder/streak-reminder.mjs) to yours.
+4. Test it on the Actions tab: "Streak reminder" → "Run workflow". Started by hand, it only sends a test email to the sender, which lists who has an open streak, who of them has no address and which names in `REMINDER_EMAILS` are not in the sheet.
+
+Without these secrets nothing is sent. If an email can't be sent, the run fails. GitHub switches off scheduled workflows after 60 days without activity in the repository, so from 45 days without a commit on, the sender gets a weekly warning. Any commit prevents it; a workflow that is already off can be switched on again on the Actions tab.
+
 ## Checking the course data
 
 The tests in [tests/](tests/) check the hand-maintained course data. They need [Node.js](https://nodejs.org/) 20 or newer and no other installation. Run them from the repository root:
@@ -64,6 +84,7 @@ node --test
 - [sheet-data.test.mjs](tests/sheet-data.test.mjs) loads the Google Sheet and checks that every played layout has hole lengths, with as many lengths as the layout has holes. It is skipped when there is no internet connection.
 - [records.test.mjs](tests/records.test.mjs) checks the records with made-up rounds (aces, birdies, streaks, shared ranks).
 - [weekly-streaks.test.mjs](tests/weekly-streaks.test.mjs) checks the longest weekly streak with made-up matches.
+- [streak-reminder.test.mjs](tests/streak-reminder.test.mjs) checks who gets the email reminder for the weekly streak and what it looks like (without sending anything).
 - [playing-partners.test.mjs](tests/playing-partners.test.mjs) checks the playing partners of a player with made-up matches.
 - [funky-site.test.mjs](tests/funky-site.test.mjs) checks that discgolfstats420 has every element of discgolfstats, loads the same Google Sheet and that the files it refers to exist.
 - [played-time.test.mjs](tests/played-time.test.mjs) checks the played time of a player, in total and per month, with made-up matches.

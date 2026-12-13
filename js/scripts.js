@@ -175,6 +175,13 @@ class StatsTable {
   }
 
   renderMatchesStats(jsonData) {
+    this.readMatches(jsonData);
+    this.renderMatches();
+  }
+
+  // fills this.matches, this.players and this.courses from the rows of the Google Sheet;
+  // without touching the page, so the email reminder (reminder/) uses it too
+  readMatches(jsonData) {
     let rows = jsonData.table.rows;
 
     // start dates (= match keys) of unranked matches; their comment row comes after the
@@ -406,7 +413,10 @@ class StatsTable {
         }
       }
     });
+  }
 
+  // builds the matches, players and courses on the page (after readMatches)
+  renderMatches() {
     console.log(this.matches);
     Object.values(this.matches)
       .sort((a, b) => a.startTime - b.startTime)
@@ -4433,7 +4443,8 @@ class StatsTable {
   // sign when less than 3 days are left).
   // Of equally long streaks of one player the latest counts. time = when the streak got
   // that long (who got there first is listed first on equal values). running: the current
-  // streak of the player if it is still running (for the rows below the top 3).
+  // streak of the player if it is still running (for the rows below the top 3 and the
+  // email reminder, see reminder/; playedThisWeek: false = still needs a match this week).
   getWeeklyStreaks(now = new Date()) {
     const DAY = 24 * 60 * 60 * 1000;
     // number of the week (weeks start on Monday; 1 Jan 1970 was a Thursday)
@@ -4503,6 +4514,7 @@ class StatsTable {
               value: weeks,
               time: last.startTime,
               detail: runningDetail(current),
+              playedThisWeek: weekOf(last.startTime) === currentWeek,
             }
           : null;
 
