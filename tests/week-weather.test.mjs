@@ -296,3 +296,19 @@ test("week weather: without daylight only night, nothing to show without steps",
   assert.equal(table.getDiscGolfWeek(empty), null);
   assert.equal(table.getWeekWeatherString(empty), "");
 });
+
+test("week weather: striped parts span the whole bar and are clipped, so the stripes run on", () => {
+  const steps = makeSteps();
+  // strong wind from 11:00 on, with rain from 12:00 on
+  steps.time.forEach((t, i) => {
+    if (t >= "2026-11-24T11:00" && t <= "2026-11-24T14:00") steps.wind_gusts_10m[i] = 60;
+    if (t > "2026-11-24T12:00" && t <= "2026-11-24T14:00") steps.precipitation[i] = 1;
+  });
+  const html = loadStatsTable().getWeekWeatherString(steps);
+  for (const kind of ["strong-wind", "both-strong"]) {
+    assert.match(html, new RegExp(`week-weather-${kind}" style="clip-path: inset\\(`));
+    assert.doesNotMatch(html, new RegExp(`week-weather-${kind}" style="left:`));
+  }
+  // the left one reaches 1px under the right one
+  assert.match(html, /week-weather-strong-wind" style="clip-path: inset\(0 calc\(50\.00% - 1px\) 0 /);
+});

@@ -1438,16 +1438,23 @@ class StatsTable {
       const width = (((r.to - r.from) / (to - from)) * 100).toFixed(2);
       return `<span class="${className}" style="left: ${percent(r.from)}%; width: ${overlap ? `calc(${width}% + 1px)` : `${width}%`}"></span>`;
     };
-    // star layers span the whole bar and are clipped to their part, so the star
-    // pattern always starts at the bar's left edge and runs on evenly across the
-    // night and from one weather to the next (instead of starting anew at each part)
-    const starRun = (className, r, extra = 0) => {
+    // patterned layers (stars, stripes) span the whole bar and are clipped to their part,
+    // so the pattern always starts at the bar's left edge and runs on evenly from one
+    // part to the next (instead of starting anew at each part);
+    // extraLeft, extraRight: px further to that side, under the parts next to it
+    const patternRun = (className, r, extraLeft = 0, extraRight = 0) => {
       const right = (100 - percent(r.to)).toFixed(2);
-      const edge = (p) => (extra ? `calc(${p}% - ${extra}px)` : `${p}%`);
-      return `<span class="${className}" style="clip-path: inset(0 ${edge(right)} 0 ${edge(percent(r.from))})"></span>`;
+      const edge = (p, extra) =>
+        extra ? `calc(${p}% - ${extra}px)` : `${p}%`;
+      return `<span class="${className}" style="clip-path: inset(0 ${edge(right, extraRight)} 0 ${edge(percent(r.from), extraLeft)})"></span>`;
     };
     // the night's color reaches 1px under the parts on both sides, which are drawn later
-    const nightRun = (r) => starRun("week-weather-night", r, 1);
+    const nightRun = (r) => patternRun("week-weather-night", r, 1, 1);
+    const stripedKinds = ["daylight", "strong-wind", "both-strong"];
+    const partRun = (r, overlap) =>
+      stripedKinds.includes(r.kind)
+        ? patternRun(`week-weather-${r.kind}`, r, 0, overlap ? 1 : 0)
+        : run(`week-weather-${r.kind}`, r, overlap);
     const clock = (minute) =>
       `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 
@@ -1501,11 +1508,7 @@ class StatsTable {
                       ${day.night.map(nightRun).join("")}
                       ${parts
                         .map((r, i) =>
-                          run(
-                            `week-weather-${r.kind}`,
-                            r,
-                            parts[i + 1]?.from === r.to,
-                          ),
+                          partRun(r, parts[i + 1]?.from === r.to),
                         )
                         .join("")}
                       ${parts
@@ -1519,7 +1522,7 @@ class StatsTable {
                           })),
                         )
                         .filter((r) => r.from < r.to)
-                        .map((r) => starRun("week-weather-stars", r))
+                        .map((r) => patternRun("week-weather-stars", r))
                         .join("")}
                       ${ticks.map((hour) => `<span class="week-weather-tick" style="left: ${percent(hour * 60)}%"></span>`).join("")}
                       ${nextBox?.date === day.date ? run("week-weather-next-box", nextBox) : ""}

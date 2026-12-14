@@ -8343,7 +8343,11 @@ textarea.form-control-lg {
   bottom: 0;
   background-position: left center;
 }
-/* in a bar: the whole width, clipped to its part (see starRun in scripts.js) */
+/* patterns in a bar: the whole width, clipped to their part, so they run on from one
+   part to the next (see patternRun in scripts.js) */
+.week-weather-bar .week-weather-daylight,
+.week-weather-bar .week-weather-strong-wind,
+.week-weather-bar .week-weather-both-strong,
 .week-weather-bar .week-weather-night,
 .week-weather-bar .week-weather-stars {
   left: 0;
