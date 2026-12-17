@@ -88,6 +88,22 @@ test("birdie streak: consecutive holes only, from 2 on", () => {
   ]);
 });
 
+test("streaks: every streak of a round counts, not only the longest", () => {
+  const { top, table } = recordsFor([
+    match(1, { Anna: [2, 2, 3, 2, 2, 2] }),
+  ]);
+  assert.deepEqual(top("Längste Birdie-Serie"), [
+    [1, "Anna", 3, "Bahn 4–6"],
+    [2, "Anna", 2, "Bahn 1–2"],
+  ]);
+  const record = table
+    .getRecords()
+    .find((r) => r.title === "Längste Birdie-Serie");
+  const card = table.getRecordCardString(record);
+  assert.ok(card.includes("variant-switch")); // so the switch shows, off at first
+  assert.ok(!card.includes("checked"));
+});
+
 test("ties share a rank, are shown in full, and the earlier one is listed first", () => {
   const { table } = recordsFor([]);
   const rows = table.rankRecordEntries([

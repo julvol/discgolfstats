@@ -4340,24 +4340,25 @@ class StatsTable {
       }))
       .filter((entry) => entry.value > 0);
 
-    // longest run of holes matching isHit within one round (unplayed holes end a run)
+    // every run of holes matching isHit, from 2 on (unplayed holes end a run); one round can
+    // have several, each is an entry of its own
     const getStreaks = (isHit) =>
-      rounds
-        .map((round) => {
-          let best = { value: 0, end: 0 };
-          let run = 0;
-          round.devs.forEach((dev, i) => {
-            run = isHit(dev) ? run + 1 : 0;
-            if (run > best.value) best = { value: run, end: i + 1 };
-          });
-          return {
-            name: round.name,
-            match: round.match,
-            value: best.value,
-            detail: `Bahn ${best.end - best.value + 1}–${best.end}`,
-          };
-        })
-        .filter((entry) => entry.value >= 2);
+      rounds.flatMap((round) => {
+        const streaks = [];
+        let run = 0;
+        [...round.devs, null].forEach((dev, i) => {
+          if (dev !== null && isHit(dev)) return run++;
+          if (run >= 2)
+            streaks.push({
+              name: round.name,
+              match: round.match,
+              value: run,
+              detail: `Bahn ${i - run + 1}–${i}`,
+            });
+          run = 0;
+        });
+        return streaks;
+      });
 
     const streaks = getStreaks(isBirdie);
     const bogeyFreeStreaks = getStreaks((dev) => dev !== null && dev <= 0);
