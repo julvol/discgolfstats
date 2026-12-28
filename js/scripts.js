@@ -2996,8 +2996,10 @@ class StatsTable {
     const { step: coarseStep, top } = this.getPlayedTimeScale(
       Math.max(...minutes),
     );
-    const rowHeight = 40; // room for the number of rounds below the number of players
-    const m = { top: 8, right: 16, bottom: 26, left: 70 };
+    // room for the number of rounds below the number of players and for the average's
+    // label above its line
+    const rowHeight = 50;
+    const m = { top: 4, right: 16, bottom: 26, left: 70 };
     const height = m.top + groups.length * rowHeight + m.bottom;
     const y = (row) => m.top + (row + 0.5) * rowHeight;
     const x = (value) => m.left + (value * (width - m.left - m.right)) / top;
@@ -3047,12 +3049,23 @@ class StatsTable {
         });
       }
       // the average: a short upright line through the row
-      const half = rowHeight * 0.32;
+      const half = rowHeight * 0.24;
       svg += `<line x1="${x(average)}" x2="${x(average)}" y1="${cy - half}" y2="${cy + half}" stroke="${AVERAGE}" stroke-width="2" stroke-linecap="round"/>`;
-      // its value right of the row, or left of it if there is no room
-      const right = Math.max(average, high);
-      const labelLeft = x(right) + 10 > width - m.right - 60;
-      svg += `<text x="${labelLeft ? x(Math.min(average, low)) - 10 : x(right) + 10}" y="${cy}" dy="0.32em" text-anchor="${labelLeft ? "end" : "start"}" class="score-history-label">Ø ${this.formatShortMinutes(average)}</text>`;
+      // its value above the line, centred on it; near an edge of the chart it ends there
+      const ax = x(average);
+      const anchor =
+        ax > width - m.right - 32
+          ? "end"
+          : ax < m.left + 32
+            ? "start"
+            : "middle";
+      const labelX =
+        anchor === "end"
+          ? Math.min(ax + 6, width)
+          : anchor === "start"
+            ? ax - 6
+            : ax;
+      svg += `<text x="${labelX}" y="${cy - half - 4}" text-anchor="${anchor}" class="score-history-label">Ø ${this.formatShortMinutes(average)}</text>`;
     });
     chart.innerHTML = svg + `</svg>`;
   }
