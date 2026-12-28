@@ -2912,7 +2912,7 @@ class StatsTable {
       <h5>Spielzeit: Ø ${this.formatShortMinutes(this.getPlayTimeAverage(rounds))}</h5>
       <div class="play-time mb-3" data-play-time-index="${index}">
         <div class="play-time-chart"></div>
-        <div style="font-size: 0.75rem;">ein Punkt pro Runde, Ø = Durchschnitt; nur Runden, die zu Ende gespielt wurden</div>
+        <div style="font-size: 0.75rem;">enthält nur vollständige Runden</div>
       </div>`;
   }
 
