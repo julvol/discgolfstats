@@ -58,6 +58,8 @@ test("play time: completed ranked rounds of the layout, grouped by the number of
       [4, 1, 73],
     ],
   );
+  // the overall average: every round once, (41 + 50 + 55 + 73) / 4 = 54.75
+  assert.equal(table.getPlayTimeAverage(rounds), 55);
   assert.deepEqual(plain(table.getPlayTimeRounds("Park", "Nothing")), []);
 });
 
