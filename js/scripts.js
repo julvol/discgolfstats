@@ -1445,8 +1445,7 @@ class StatsTable {
     // extraLeft, extraRight: px further to that side, under the parts next to it
     const patternRun = (className, r, extraLeft = 0, extraRight = 0) => {
       const right = (100 - percent(r.to)).toFixed(2);
-      const edge = (p, extra) =>
-        extra ? `calc(${p}% - ${extra}px)` : `${p}%`;
+      const edge = (p, extra) => (extra ? `calc(${p}% - ${extra}px)` : `${p}%`);
       return `<span class="${className}" style="clip-path: inset(0 ${edge(right, extraRight)} 0 ${edge(percent(r.from), extraLeft)})"></span>`;
     };
     // the night's color reaches 1px under the parts on both sides, which are drawn later
@@ -1508,9 +1507,7 @@ class StatsTable {
                     <div class="week-weather-bar" role="img" title="${windows}" aria-label="${day.label}: ${windows}">
                       ${day.night.map(nightRun).join("")}
                       ${parts
-                        .map((r, i) =>
-                          partRun(r, parts[i + 1]?.from === r.to),
-                        )
+                        .map((r, i) => partRun(r, parts[i + 1]?.from === r.to))
                         .join("")}
                       ${parts
                         .filter(
@@ -2190,8 +2187,11 @@ class StatsTable {
         BLOCK_PAD * 2 + headerRows.length * 22 + 9 + players.length * 30;
       if (theme.drawBlock) {
         const w = blockWidth(to - from);
-        steps.push((ctx) => theme.drawBlock(ctx, PAD, top, w, height, COLORS.block));
-      } else roundRect(PAD, top, blockWidth(to - from), height, 8, COLORS.block);
+        steps.push((ctx) =>
+          theme.drawBlock(ctx, PAD, top, w, height, COLORS.block),
+        );
+      } else
+        roundRect(PAD, top, blockWidth(to - from), height, 8, COLORS.block);
       const holeX = (i) =>
         PAD + BLOCK_PAD + labelWidth + (i - from) * CELL + CELL / 2;
 
@@ -2228,7 +2228,8 @@ class StatsTable {
             steps.push((ctx) =>
               theme.drawBadge(ctx, bx, by, 30, 24, badgeColors[cls], cls),
             );
-          } else roundRect(holeX(i) - 15, rowY + 3, 30, 24, 6, badgeColors[cls]);
+          } else
+            roundRect(holeX(i) - 15, rowY + 3, 30, 24, 6, badgeColors[cls]);
           text(
             String(score),
             holeX(i),
@@ -2903,6 +2904,26 @@ class StatsTable {
     );
   }
 
+  // the five numbers of a box plot of these values: lowest, lower quartile, median, upper
+  // quartile, highest (quartiles interpolated between the sorted values, like
+  // QUARTIL.INKL in a spreadsheet)
+  getQuartiles(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const at = (p) => {
+      const i = p * (sorted.length - 1);
+      const below = Math.floor(i);
+      const above = Math.ceil(i);
+      return sorted[below] + (sorted[above] - sorted[below]) * (i - below);
+    };
+    return {
+      min: sorted[0],
+      q1: at(0.25),
+      median: at(0.5),
+      q3: at(0.75),
+      max: sorted.at(-1),
+    };
+  }
+
   getPlayTimeString(course) {
     const rounds = this.getPlayTimeRounds(course.course, course.layout);
     if (!rounds.length) return "";
@@ -2912,6 +2933,8 @@ class StatsTable {
       <h5>Spielzeit: Ø ${this.formatShortMinutes(this.getPlayTimeAverage(rounds))}</h5>
       <div class="play-time mb-3" data-play-time-index="${index}">
         <div class="play-time-chart"></div>
+        <div class="play-time-variant-label mt-2">Variante Boxplot: Box = mittlere Hälfte der Runden, grauer Strich = Median, schwarzer Strich = Ø, Linien bis zur kürzesten und längsten Runde</div>
+        <div class="play-time-chart" data-variant="box"></div>
         <div style="font-size: 0.75rem;">enthält nur vollständige Runden</div>
       </div>`;
   }
@@ -2956,6 +2979,7 @@ class StatsTable {
     const y = (row) => m.top + (row + 0.5) * rowHeight;
     const x = (value) => m.left + (value * (width - m.left - m.right)) / top;
     const playersLabel = (n) => `${n} Spieler`; // the same in singular and plural
+    const box = chart.dataset.variant === "box"; // a box plot per row instead of the dots
 
     let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="play-time-svg" role="img"
       aria-label="${this.getPlayTimeSummary(groups)}">`;
@@ -2970,12 +2994,29 @@ class StatsTable {
       const low = Math.min(...times);
       const high = Math.max(...times);
       svg += `<text x="${m.left - 8}" y="${cy}" dy="0.32em" text-anchor="end" class="score-history-tick">${playersLabel(players)}</text>`;
-      // the rounds on one line, from the shortest to the longest
-      if (high > low)
-        svg += `<line x1="${x(low)}" x2="${x(high)}" y1="${cy}" y2="${cy}" stroke="${GRID}" stroke-width="2" stroke-linecap="round"/>`;
-      rounds.forEach((r) => {
-        svg += `<circle cx="${x(r.minutes)}" cy="${cy}" r="4.5" fill="${DOT}" stroke="${SURFACE}" stroke-width="2"><title>${this.formatDate(r.time)}: ${this.formatShortMinutes(r.minutes)}, ${playersLabel(players)}</title></circle>`;
-      });
+      if (box && rounds.length > 1) {
+        // whiskers from the shortest to the longest round, the box over the middle half,
+        // the median inside it
+        const q = this.getQuartiles(times);
+        const boxHalf = rowHeight * 0.22;
+        const cap = boxHalf * 0.6;
+        const tip = (v) => this.formatShortMinutes(Math.round(v));
+        svg += `<g><title>${playersLabel(players)}, ${rounds.length} Runden: kürzeste ${tip(q.min)}, mittlere Hälfte ${tip(q.q1)}–${tip(q.q3)}, Median ${tip(q.median)}, längste ${tip(q.max)}</title>
+          <line x1="${x(q.min)}" x2="${x(q.max)}" y1="${cy}" y2="${cy}" stroke="${DOT}" stroke-width="1.5"/>
+          <line x1="${x(q.min)}" x2="${x(q.min)}" y1="${cy - cap}" y2="${cy + cap}" stroke="${DOT}" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="${x(q.max)}" x2="${x(q.max)}" y1="${cy - cap}" y2="${cy + cap}" stroke="${DOT}" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="${x(q.q1)}" y="${cy - boxHalf}" width="${Math.max(2, x(q.q3) - x(q.q1))}" height="${boxHalf * 2}" rx="3" fill="${GRID}" stroke="${DOT}" stroke-width="1.5"/>
+          <line x1="${x(q.median)}" x2="${x(q.median)}" y1="${cy - boxHalf}" y2="${cy + boxHalf}" stroke="${DOT}" stroke-width="2"/>
+          <rect x="${x(q.min) - 4}" y="${cy - boxHalf - 2}" width="${x(q.max) - x(q.min) + 8}" height="${boxHalf * 2 + 4}" fill="transparent"/></g>`;
+      } else {
+        // the rounds on one line, from the shortest to the longest
+        // (a box plot of a single round is just that round)
+        if (high > low)
+          svg += `<line x1="${x(low)}" x2="${x(high)}" y1="${cy}" y2="${cy}" stroke="${GRID}" stroke-width="2" stroke-linecap="round"/>`;
+        rounds.forEach((r) => {
+          svg += `<circle cx="${x(r.minutes)}" cy="${cy}" r="4.5" fill="${DOT}" stroke="${SURFACE}" stroke-width="2"><title>${this.formatDate(r.time)}: ${this.formatShortMinutes(r.minutes)}, ${playersLabel(players)}</title></circle>`;
+        });
+      }
       // the average: a short upright line through the row
       const half = rowHeight * 0.32;
       svg += `<line x1="${x(average)}" x2="${x(average)}" y1="${cy - half}" y2="${cy + half}" stroke="${AVERAGE}" stroke-width="2" stroke-linecap="round"/>`;
@@ -4577,6 +4618,7 @@ class StatsTable {
         icon: "equals",
         entries: bogeyFreeStreaks,
         perRound: true,
+        bestPerPlayerByDefault: true,
         empty: "Noch keine zwei Bahnen ohne Bogey hintereinander.",
       },
       {
@@ -4916,7 +4958,9 @@ class StatsTable {
     const [lengthsText, isomorphText, coordinatesText, standardText] =
       await Promise.all([
         fetch(`${base}course_data/hole_lengths.csv`).then((res) => res.text()),
-        fetch(`${base}course_data/isomorph_holes.csv`).then((res) => res.text()),
+        fetch(`${base}course_data/isomorph_holes.csv`).then((res) =>
+          res.text(),
+        ),
         // optional: without it there is just no weather
         fetch(`${base}course_data/course_coordinates.csv`)
           .then((res) => (res.ok ? res.text() : ""))

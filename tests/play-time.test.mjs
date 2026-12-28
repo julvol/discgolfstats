@@ -70,3 +70,21 @@ test("play time: short minute labels", () => {
   assert.equal(table.formatShortMinutes(73), "1h13min");
   assert.equal(table.formatShortMinutes(125), "2h05min");
 });
+
+test("play time: quartiles for the box plot", () => {
+  const table = loadStatsTable();
+  assert.deepEqual(plain(table.getQuartiles([60, 45, 50, 47, 55, 54, 45])), {
+    min: 45,
+    q1: 46, // between 45 and 47
+    median: 50,
+    q3: 54.5, // between 54 and 55
+    max: 60,
+  });
+  assert.deepEqual(plain(table.getQuartiles([31, 30])), {
+    min: 30,
+    q1: 30.25,
+    median: 30.5,
+    q3: 30.75,
+    max: 31,
+  });
+});
