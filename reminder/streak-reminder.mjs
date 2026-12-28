@@ -1,5 +1,5 @@
 // Emails the players whose weekly streak is still running but who have no ranked match yet
-// this week. Started by .github/workflows/streak-reminder.yml; setup: see the README.
+// this week, and the players who played last week only (a match this week starts a streak). Started by .github/workflows/streak-reminder.yml; setup: see the README.
 // The streaks come from the code of the website (scripts.js), so both always agree.
 //
 // The log of the workflow is public: never print names or addresses here.
@@ -18,7 +18,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const WARN_AFTER_DAYS = 45;
 const DISABLED_AFTER_DAYS = 60;
 
-// the players who still have to play this week: [{ name, weeks }]
+// the players who still have to play this week: [{ name, weeks }] (weeks 1: played only
+// last week, a match this week starts a streak)
 export function getOpenStreaks(table, now = new Date()) {
   return table
     .getWeeklyStreaks(now)
@@ -39,19 +40,32 @@ export function parseAddresses(text) {
   return addresses;
 }
 
+const weeksText = (weeks) => `${weeks} ${weeks === 1 ? "Woche" : "Wochen"}`;
+
+const FOOTER = `${SITE_URL}#rekorde
+
+Falls du diese Woche schon gespielt hast, ist die Partie nur noch nicht eingetragen. Dann kannst du diese E-Mail ignorieren.
+
+Du möchtest keine Erinnerungen mehr? Antworte einfach auf diese E-Mail.
+`;
+
 export function getReminder({ name, weeks }) {
+  if (weeks === 1)
+    return {
+      subject: "Starte diese Woche eine neue Wochen-Serie!",
+      text: `Hallo ${name},
+
+du hast letzte Woche Disc Golf gespielt, aber diese Woche noch nicht. Wenn du bis Sonntag wieder spielst, startest du eine neue Wochen-Serie!
+
+${FOOTER}`,
+    };
   return {
     subject: `Deine Wochen-Serie (${weeks} Wochen) läuft am Sonntag ab!`,
     text: `Hallo ${name},
 
 du hast ${weeks} Wochen in Folge Disc Golf gespielt, aber diese Woche noch nicht. Spiele bis Sonntag eine Partie, sonst endet deine Serie!
 
-${SITE_URL}#rekorde
-
-Falls du diese Woche schon gespielt hast, ist die Partie nur noch nicht eingetragen. Dann kannst du diese E-Mail ignorieren.
-
-Du möchtest keine Erinnerungen mehr? Antworte einfach auf diese E-Mail.
-`,
+${FOOTER}`,
   };
 }
 
@@ -73,19 +87,28 @@ ${ACTIONS_URL}
 export function getPreview(open, addresses, knownNames) {
   const list = (lines) => lines.map((line) => `- ${line}`).join("\n") || "- niemand";
   const unknown = [...addresses.keys()].filter((name) => !knownNames.includes(name));
-  const example = getReminder(open[0] ?? { name: "Anna", weeks: 5 });
+  // one example of each kind of reminder
+  const example = getReminder(open.find(({ weeks }) => weeks > 1) ?? { name: "Anna", weeks: 5 });
+  const startExample = getReminder(
+    open.find(({ weeks }) => weeks === 1) ?? { name: "Anna", weeks: 1 },
+  );
   return {
     subject: "discgolfstats: Test der Serien-Erinnerung",
     text: `Der E-Mail-Versand funktioniert. Die Spieler haben bei diesem Test nichts bekommen.
 
-Serie läuft, aber diese Woche noch keine Partie:
-${list(open.map(({ name, weeks }) => `${name} (${weeks} Wochen)${addresses.has(name) ? "" : ": keine Adresse hinterlegt"}`))}
+Serie läuft (oder nur letzte Woche gespielt), aber diese Woche noch keine Partie:
+${list(open.map(({ name, weeks }) => `${name} (${weeksText(weeks)})${addresses.has(name) ? "" : ": keine Adresse hinterlegt"}`))}
 ${unknown.length ? `\nNamen in REMINDER_EMAILS, die es im Google Sheet nicht gibt (Tippfehler?):\n${list(unknown)}\n` : ""}
 So sieht die Erinnerung aus:
 
 Betreff: ${example.subject}
 
-${example.text}`,
+${example.text}
+Und so, wer nur letzte Woche gespielt hat:
+
+Betreff: ${startExample.subject}
+
+${startExample.text}`,
   };
 }
 

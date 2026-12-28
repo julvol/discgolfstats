@@ -187,3 +187,42 @@ test("running streaks below the top 3: below a dashed line, with their real plac
     ],
   );
 });
+
+test("played only last week: below the dashed line with 1 week, never one of the places", () => {
+  const table = loadStatsTable();
+  [
+    ...["2026-01-05", "2026-01-12"].map((d) => match(d, ["Anna"])), // 2 weeks, over
+    match("2026-03-10", ["Ben"]), // only last week: can start a streak this week
+    match("2026-03-03", ["Cleo"]), // two weeks ago: too late
+    match("2026-03-16", ["Dora"]), // only this week: no streak possible this week
+    ...["2026-01-05", "2026-01-12"].map((d) => match(d, ["Emil"])), // 2 weeks once,
+    match("2026-03-09", ["Emil"]), // now only last week
+  ].forEach((m, i) => (table.matches[i] = m));
+  const entries = table.getWeeklyStreaks(NOW);
+  const text = (html) =>
+    html
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  // Ben has no streak yet: no place, even with places free
+  const top = table.rankRecordEntries(entries.filter((e) => !e.belowOnly));
+  assert.deepEqual(plain(top.map((e) => [e.rank, e.name, e.value])), [
+    [1, "Anna", 2],
+    [1, "Emil", 2],
+  ]);
+  // with only Anna shown: Emil and Ben below the line with 1 week. Like for every running
+  // streak, the place is among the records of the others: Emil's 1 week is behind Anna's 2,
+  // Ben's behind Anna's and Emil's 2 (Ben has no record Emil would be tied with)
+  const below = table.getRunningBelowRows(entries, top.slice(0, 1));
+  assert.deepEqual(
+    plain(below.map((e) => [e.rank, e.tied, e.name, e.value, text(e.detail)])),
+    [
+      [2, false, "Emil", 1, "seit 09.03.2026, diese Woche noch nicht gespielt"],
+      [3, false, "Ben", 1, "seit 10.03.2026, diese Woche noch nicht gespielt"],
+    ],
+  );
+  assert.match(below[1].detail, /neue Wochen-Serie/); // the hint on hover
+  // the card: Ben only below the line
+  const card = table.getRecordCardString({ title: "", icon: "", entries, runningBelow: true, empty: "" });
+  assert.match(card, /record-row-below[\s\S]*Ben/);
+});

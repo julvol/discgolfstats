@@ -20,7 +20,7 @@ const match = (time, names, comment) => [
   ...(comment ? [cells(comment, null, null, null)] : []),
 ];
 
-test("only players with a running streak and no ranked match this week", () => {
+test("only players with a running streak (or only last week) and no ranked match this week", () => {
   const table = loadStatsTable();
   table.readMatches({
     table: {
@@ -33,11 +33,12 @@ test("only players with a running streak and no ranked match this week", () => {
       ],
     },
   });
-  // Ben played, Cleo has only 1 week, Dana's streak is over
+  // Ben played, Dana's streak is over; Cleo played only last week: can start a streak
   assert.deepEqual(plain(getOpenStreaks(table, new Date(2026, 2, 20, 0, 7))), [
     { name: "Anna", weeks: 3 },
+    { name: "Cleo", weeks: 1 },
   ]);
-  // the week after, Anna's streak is over, Ben's is open
+  // the week after, Anna's streak is over, Ben's is open, Cleo's chance is gone
   assert.deepEqual(plain(getOpenStreaks(table, new Date(2026, 2, 27, 0, 7))), [
     { name: "Ben", weeks: 3 },
   ]);
@@ -83,4 +84,19 @@ test("warning from 45 days without a commit on", () => {
   const last = new Date("2026-01-01T12:00:00Z");
   assert.equal(getInactivityWarning(last, new Date("2026-02-14T12:00:00Z")), null);
   assert.match(getInactivityWarning(last, new Date("2026-02-15T12:00:00Z")).text, /45 Tage/);
+});
+
+test("who played only last week gets a mail about starting a new streak", () => {
+  const { subject, text } = getReminder({ name: "Anna", weeks: 1 });
+  assert.equal(subject, "Starte diese Woche eine neue Wochen-Serie!");
+  assert.match(text, /letzte Woche Disc Golf gespielt, aber diese Woche noch nicht/);
+  assert.match(text, /startest du eine neue Wochen-Serie/);
+  assert.doesNotMatch(text, /endet/);
+  // the test email shows both kinds and "1 Woche"
+  const preview = getPreview([{ name: "Anna", weeks: 1 }], new Map([["Anna", "a@example.org"]]), [
+    "Anna",
+  ]).text;
+  assert.match(preview, /- Anna \(1 Woche\)\n/);
+  assert.match(preview, /Deine Wochen-Serie \(5 Wochen\)/);
+  assert.match(preview, /Starte diese Woche eine neue Wochen-Serie!/);
 });

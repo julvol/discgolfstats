@@ -4694,6 +4694,8 @@ class StatsTable {
   // that long (who got there first is listed first on equal values). running: the current
   // streak of the player if it is still running (for the rows below the top 3 and the
   // email reminder, see reminder/; playedThisWeek: false = still needs a match this week).
+  // A player who played only last week is running with 1 week too: a match this week starts
+  // a streak. Without any streak of 2 weeks yet, such an entry has belowOnly (no place).
   getWeeklyStreaks(now = new Date()) {
     const DAY = 24 * 60 * 60 * 1000;
     // number of the week (weeks start on Monday; 1 Jan 1970 was a Thursday)
@@ -4740,8 +4742,6 @@ class StatsTable {
         if (!best || weeks >= best.value)
           best = { value: weeks, start, end: match };
       });
-      if (best.value < 2) return;
-
       // still running: "gespielt" if the player already played this week, otherwise
       // "noch nicht gespielt" (red with a warning when less than 3 days are left)
       const runningDetail = (run) => {
@@ -4750,15 +4750,22 @@ class StatsTable {
           return `${since}, <span class="streak-safe" title="Diese Woche schon gespielt: Die Serie geht nächste Woche weiter!"><i class="fas fa-check"></i> diese Woche gespielt</span>`;
         // less than 3 days left until the end of Sunday: a warning in red
         const urgent = weekEnd - now < 3 * DAY;
-        return `${since}, <span class="streak-open${urgent ? " streak-urgent" : ""}" title="Diese Woche noch nicht gespielt: Spiele bis Sonntag eine Partie, sonst endet die Serie!"><i class="fas fa-${urgent ? "triangle-exclamation" : "hourglass-half"}"></i> diese Woche noch nicht gespielt</span>`;
+        const hint =
+          run.value === 1
+            ? "Letzte Woche gespielt, diese Woche noch nicht: Spiele bis Sonntag eine Partie, dann startest du eine neue Wochen-Serie!"
+            : "Diese Woche noch nicht gespielt: Spiele bis Sonntag eine Partie, sonst endet die Serie!";
+        return `${since}, <span class="streak-open${urgent ? " streak-urgent" : ""}" title="${hint}"><i class="fas fa-${urgent ? "triangle-exclamation" : "hourglass-half"}"></i> diese Woche noch nicht gespielt</span>`;
       };
       const isRunning = (run) => weekOf(run.end.startTime) >= currentWeek - 1;
 
-      // the current run of weeks (the last one), if it is still running and a streak
+      // the current run of weeks (the last one), if it is still running and a streak, or
+      // only last week so far: a match this week makes it a streak of 2
       const last = matches[matches.length - 1];
       const current = { value: weeks, start, end: last };
+      const startsThisWeek =
+        weeks === 1 && weekOf(last.startTime) === currentWeek - 1;
       const running =
-        weeks >= 2 && isRunning(current)
+        (weeks >= 2 && isRunning(current)) || startsThisWeek
           ? {
               value: weeks,
               time: last.startTime,
@@ -4767,6 +4774,19 @@ class StatsTable {
             }
           : null;
 
+      if (best.value < 2) {
+        // never a streak yet: only below the dashed line, if one can start this week
+        if (running)
+          entries.push({
+            name,
+            value: 1,
+            time: last.startTime,
+            detail: running.detail,
+            running,
+            belowOnly: true,
+          });
+        return;
+      }
       entries.push({
         name,
         value: best.value,
@@ -4824,7 +4844,11 @@ class StatsTable {
     note,
     runningBelow,
   }) {
-    const rows = this.rankRecordEntries(entries);
+    // entries only for below the dashed line (a weekly streak that can start this week)
+    // never get one of the places
+    const rows = this.rankRecordEntries(
+      entries.filter((entry) => !entry.belowOnly),
+    );
     if (runningBelow) rows.push(...this.getRunningBelowRows(entries, rows));
     const listString = this.getRecordListString(rows, empty);
 
@@ -4862,7 +4886,10 @@ class StatsTable {
     return entries
       .filter((entry) => entry.running && !shown.has(entry.name))
       .map(({ name, running }) => {
-        const others = entries.filter((other) => other.name !== name);
+        // (entries without a streak yet are no record to compare with)
+        const others = entries.filter(
+          (other) => other.name !== name && !other.belowOnly,
+        );
         return {
           name,
           value: running.value,
