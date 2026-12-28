@@ -2924,6 +2924,13 @@ class StatsTable {
     };
   }
 
+  // a row of the play time chart gets a box plot only if it has enough rounds that differ
+  // enough to make one worth reading: at least 5, the fastest and the slowest at least
+  // 10 minutes apart. Otherwise it shows the rounds as dots on a line.
+  isPlayTimeBoxPlot(times) {
+    return times.length >= 5 && Math.max(...times) - Math.min(...times) >= 10;
+  }
+
   getPlayTimeString(course) {
     const rounds = this.getPlayTimeRounds(course.course, course.layout);
     if (!rounds.length) return "";
@@ -2933,8 +2940,6 @@ class StatsTable {
       <h5>Spielzeit: Ø ${this.formatShortMinutes(this.getPlayTimeAverage(rounds))}</h5>
       <div class="play-time mb-3" data-play-time-index="${index}">
         <div class="play-time-chart"></div>
-        <div class="play-time-variant-label mt-2">Variante Boxplot: Box = mittlere Hälfte der Runden, grauer Strich = Median, schwarzer Strich = Ø, Linien bis zur kürzesten und längsten Runde</div>
-        <div class="play-time-chart" data-variant="box"></div>
         <div style="font-size: 0.75rem;">enthält nur vollständige Runden</div>
       </div>`;
   }
@@ -2973,13 +2978,12 @@ class StatsTable {
     const minutes = groups.flatMap((g) => g.rounds.map((r) => r.minutes));
     // like the played time of a player: round steps, at most 4
     const { step, top } = this.getPlayedTimeScale(Math.max(...minutes));
-    const rowHeight = 34;
+    const rowHeight = 40; // room for the number of rounds below the number of players
     const m = { top: 8, right: 16, bottom: 26, left: 70 };
     const height = m.top + groups.length * rowHeight + m.bottom;
     const y = (row) => m.top + (row + 0.5) * rowHeight;
     const x = (value) => m.left + (value * (width - m.left - m.right)) / top;
     const playersLabel = (n) => `${n} Spieler`; // the same in singular and plural
-    const box = chart.dataset.variant === "box"; // a box plot per row instead of the dots
 
     let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="play-time-svg" role="img"
       aria-label="${this.getPlayTimeSummary(groups)}">`;
@@ -2993,8 +2997,10 @@ class StatsTable {
       const times = rounds.map((r) => r.minutes);
       const low = Math.min(...times);
       const high = Math.max(...times);
-      svg += `<text x="${m.left - 8}" y="${cy}" dy="0.32em" text-anchor="end" class="score-history-tick">${playersLabel(players)}</text>`;
-      if (box && rounds.length > 1) {
+      svg += `<text x="${m.left - 8}" y="${cy}" text-anchor="end" class="score-history-tick">
+        <tspan dy="-0.2em">${playersLabel(players)}</tspan>
+        <tspan x="${m.left - 8}" dy="1.2em" class="play-time-rounds">${rounds.length} ${rounds.length === 1 ? "Runde" : "Runden"}</tspan></text>`;
+      if (this.isPlayTimeBoxPlot(times)) {
         // whiskers from the shortest to the longest round, the box over the middle half,
         // the median inside it
         const q = this.getQuartiles(times);
@@ -3010,7 +3016,6 @@ class StatsTable {
           <rect x="${x(q.min) - 4}" y="${cy - boxHalf - 2}" width="${x(q.max) - x(q.min) + 8}" height="${boxHalf * 2 + 4}" fill="transparent"/></g>`;
       } else {
         // the rounds on one line, from the shortest to the longest
-        // (a box plot of a single round is just that round)
         if (high > low)
           svg += `<line x1="${x(low)}" x2="${x(high)}" y1="${cy}" y2="${cy}" stroke="${GRID}" stroke-width="2" stroke-linecap="round"/>`;
         rounds.forEach((r) => {

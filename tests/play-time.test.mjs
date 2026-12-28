@@ -88,3 +88,11 @@ test("play time: quartiles for the box plot", () => {
     max: 31,
   });
 });
+
+test("play time: a box plot only from 5 rounds at least 10 minutes apart", () => {
+  const table = loadStatsTable();
+  assert.equal(table.isPlayTimeBoxPlot([45, 47, 50, 54, 55]), true); // 10 apart
+  assert.equal(table.isPlayTimeBoxPlot([45, 47, 50, 54]), false); // 4 rounds
+  assert.equal(table.isPlayTimeBoxPlot([45, 47, 50, 54, 54]), false); // 9 apart
+  assert.equal(table.isPlayTimeBoxPlot([41]), false);
+});

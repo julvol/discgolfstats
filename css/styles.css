@@ -12181,8 +12181,6 @@ td > .record-rank {
   overflow: visible;
 }
 
-.play-time-variant-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #6c757d;
+.play-time-rounds {
+  font-size: 10px;
 }
