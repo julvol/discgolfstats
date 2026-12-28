@@ -96,3 +96,15 @@ test("play time: a box plot only from 5 rounds at least 10 minutes apart", () =>
   assert.equal(table.isPlayTimeBoxPlot([45, 47, 50, 54, 54]), false); // 9 apart
   assert.equal(table.isPlayTimeBoxPlot([41]), false);
 });
+
+test("play time: more labels on the time axis when there is room", () => {
+  const table = loadStatsTable();
+  // scale up to 1h30 in steps of 30min (label gap = step * width / 90)
+  assert.equal(table.getPlayTimeTickStep(90, 30, 245), 30); // phone: 15min would be 41px apart
+  assert.equal(table.getPlayTimeTickStep(90, 30, 300), 15); // 15min: 50px
+  assert.equal(table.getPlayTimeTickStep(90, 30, 500), 10); // 10min: 56px
+  assert.equal(table.getPlayTimeTickStep(90, 30, 900), 5); // 5min: 50px
+  // up to 45min in steps of 15min: 10min doesn't divide it
+  assert.equal(table.getPlayTimeTickStep(45, 15, 300), 15); // 5min: 33px, too close
+  assert.equal(table.getPlayTimeTickStep(45, 15, 450), 5); // 5min: 50px
+});

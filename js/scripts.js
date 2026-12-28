@@ -2931,6 +2931,22 @@ class StatsTable {
     return times.length >= 5 && Math.max(...times) - Math.min(...times) >= 10;
   }
 
+  // the step of the labels on the time axis of the play time chart: the finest round step
+  // (5, 10, 15, 30 min, …) that divides the scale evenly and keeps the labels at least
+  // 45px apart; the coarse step of the scale if no finer one fits
+  getPlayTimeTickStep(top, coarseStep, plotWidth) {
+    const MIN_GAP = 45;
+    return (
+      [5, 10, 15, 30, 60].find(
+        (s) =>
+          s < coarseStep &&
+          top % s === 0 &&
+          coarseStep % s === 0 &&
+          (s * plotWidth) / top >= MIN_GAP,
+      ) ?? coarseStep
+    );
+  }
+
   getPlayTimeString(course) {
     const rounds = this.getPlayTimeRounds(course.course, course.layout);
     if (!rounds.length) return "";
@@ -2976,14 +2992,22 @@ class StatsTable {
 
     // a row per number of players that was played (fewest at the top), the time across from 0
     const minutes = groups.flatMap((g) => g.rounds.map((r) => r.minutes));
-    // like the played time of a player: round steps, at most 4
-    const { step, top } = this.getPlayedTimeScale(Math.max(...minutes));
+    // the end of the scale like the played time of a player (a round step, at most 4)
+    const { step: coarseStep, top } = this.getPlayedTimeScale(
+      Math.max(...minutes),
+    );
     const rowHeight = 40; // room for the number of rounds below the number of players
     const m = { top: 8, right: 16, bottom: 26, left: 70 };
     const height = m.top + groups.length * rowHeight + m.bottom;
     const y = (row) => m.top + (row + 0.5) * rowHeight;
     const x = (value) => m.left + (value * (width - m.left - m.right)) / top;
     const playersLabel = (n) => `${n} Spieler`; // the same in singular and plural
+    // more labels when there is room (see getPlayTimeTickStep)
+    const step = this.getPlayTimeTickStep(
+      top,
+      coarseStep,
+      width - m.left - m.right,
+    );
 
     let svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="play-time-svg" role="img"
       aria-label="${this.getPlayTimeSummary(groups)}">`;
