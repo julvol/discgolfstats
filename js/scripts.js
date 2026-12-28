@@ -2909,7 +2909,7 @@ class StatsTable {
     this.playTimes ??= [];
     const index = this.playTimes.push(this.getPlayTimeByPlayers(rounds)) - 1;
     return `
-      <h5>Spielzeit: <span class="play-time-average">Ø ${this.formatShortMinutes(this.getPlayTimeAverage(rounds))}</span></h5>
+      <h5>Spielzeit: Ø ${this.formatShortMinutes(this.getPlayTimeAverage(rounds))}</h5>
       <div class="play-time mb-3" data-play-time-index="${index}">
         <div class="play-time-chart"></div>
         <div style="font-size: 0.75rem;">ein Punkt pro Runde, Ø = Durchschnitt; nur Runden, die zu Ende gespielt wurden</div>

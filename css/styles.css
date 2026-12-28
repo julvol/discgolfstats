@@ -12180,7 +12180,3 @@ td > .record-rank {
   display: block;
   overflow: visible;
 }
-
-.play-time-average {
-  font-weight: 400; /* the subtitle stays the bold part */
-}
