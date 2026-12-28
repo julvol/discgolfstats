@@ -1,0 +1,4 @@
+# Local files that must never be committed
+
+# the email list for the streak reminder: copied into the secret REMINDER_EMAILS (see README)
+reminder/REMINDER_EMAILS.txt

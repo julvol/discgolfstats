@@ -1,4 +1,5 @@
 // Checks the email reminder for the weekly streak with made-up matches; sends nothing.
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadStatsTable } from "./helpers.mjs";
@@ -100,3 +101,16 @@ test("who played only last week gets a mail about starting a new streak", () => 
   assert.match(preview, /Deine Wochen-Serie \(5 Wochen\)/);
   assert.match(preview, /Starte diese Woche eine neue Wochen-Serie!/);
 });
+
+// the local copy of the secret (reminder/REMINDER_EMAILS.txt, ignored by git; see README):
+// if it is there, it has to be in the right format before it is pasted into GitHub
+const LOCAL_LIST = new URL("../reminder/REMINDER_EMAILS.txt", import.meta.url);
+test(
+  "the local email list, if there is one, can be read",
+  { skip: !fs.existsSync(LOCAL_LIST) && "no reminder/REMINDER_EMAILS.txt" },
+  () => {
+    // the error names only the line, never its content
+    const addresses = parseAddresses(fs.readFileSync(LOCAL_LIST, "utf8"));
+    assert.ok(addresses.size > 0, "reminder/REMINDER_EMAILS.txt is empty");
+  },
+);

@@ -68,6 +68,7 @@ To set it up:
      Anna: anna@example.org
      Ben: ben@example.org
      ```
+     GitHub never shows a secret again: keep the list in `reminder/REMINDER_EMAILS.txt` (ignored by git, so it is never committed) and paste it from there whenever it changes. The tests check its format if the file is there.
 3. In a fork, change the links at the top of [streak-reminder.mjs](reminder/streak-reminder.mjs) to yours.
 4. Test it on the Actions tab: "Streak reminder" → "Run workflow". Started by hand, it only sends a test email to the sender, which lists who has an open streak, who of them has no address, both kinds of reminder and which names in `REMINDER_EMAILS` are not in the sheet.
 
