@@ -3041,11 +3041,9 @@ class StatsTable {
           <line x1="${x(q.median)}" x2="${x(q.median)}" y1="${cy - boxHalf}" y2="${cy + boxHalf}" stroke="${DOT}" stroke-width="2"/>
           <rect x="${x(q.min) - 4}" y="${cy - boxHalf - 2}" width="${x(q.max) - x(q.min) + 8}" height="${boxHalf * 2 + 4}" fill="transparent"/></g>`;
       } else {
-        // the rounds on one line, from the shortest to the longest; it sticks out past the
-        // outer dots, so it is seen even when they cover each other (e.g. 30 and 31 min)
-        const overhang = 9;
-        if (rounds.length > 1)
-          svg += `<line x1="${x(low) - overhang}" x2="${x(high) + overhang}" y1="${cy}" y2="${cy}" stroke="${GRID}" stroke-width="2" stroke-linecap="round"/>`;
+        // the rounds on one line, from the shortest to the longest
+        if (high > low)
+          svg += `<line x1="${x(low)}" x2="${x(high)}" y1="${cy}" y2="${cy}" stroke="${GRID}" stroke-width="2" stroke-linecap="round"/>`;
         rounds.forEach((r) => {
           svg += `<circle cx="${x(r.minutes)}" cy="${cy}" r="4.5" fill="${DOT}" stroke="${SURFACE}" stroke-width="2"><title>${this.formatDate(r.time)}: ${this.formatShortMinutes(r.minutes)}, ${playersLabel(players)}</title></circle>`;
         });
