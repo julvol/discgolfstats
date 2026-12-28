@@ -12174,3 +12174,15 @@ td > .record-rank {
       var(--weather-wind) 2px 5px
     );
 }
+
+/* play time of a layout in the course list (see renderPlayTime) */
+.play-time-svg {
+  display: block;
+  overflow: visible;
+}
+
+.play-time-variant-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6c757d;
+}

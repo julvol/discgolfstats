@@ -490,6 +490,7 @@ class StatsTable {
     this.setupMatchWeather(); // before the links, so a linked match loads its weather
     this.setupCurrentWeather(); // the same for a linked course
     this.setupScoreHistoryCharts(); // before the links, so a linked player gets the chart drawn
+    this.setupPlayTimeCharts(); // the same for a linked course
     this.setupShareableLinks();
 
     // switches like "identische Bahnen einbeziehen": show the matching variant
@@ -2838,6 +2839,212 @@ class StatsTable {
   }
 
   // ---------------------------------------------------------------------------
+  // Play time of a layout: how long one round takes by the number of players, in the
+  // course list below the Bestenliste. Drawn by renderPlayTime once the layout is opened,
+  // because it needs the width it has there.
+  // ---------------------------------------------------------------------------
+
+  // the rounds of a layout that count for its play time: ranked matches that at least one
+  // player played to the end (a round broken off says nothing about a whole round), with a
+  // valid time; { players, minutes, time }, oldest first
+  getPlayTimeRounds(course, layout) {
+    return this.getRankedMatches()
+      .filter(
+        (m) =>
+          m.course === course &&
+          m.layout === layout &&
+          Object.entries(m.players).some(
+            ([name, p]) =>
+              name !== "Par" && p.howManyHolesNotPlayedInThisMatch === 0,
+          ),
+      )
+      .map((m) => ({
+        players: Object.keys(m.players).filter((name) => name !== "Par").length,
+        minutes: Math.round((m.endTime - m.startTime) / 60000),
+        time: m.startTime,
+      }))
+      .filter(
+        (r) => r.players > 0 && Number.isFinite(r.minutes) && r.minutes > 0,
+      )
+      .sort((a, b) => a.time - b.time);
+  }
+
+  // the rounds grouped by the number of players, fewest first:
+  // { players, rounds, average } (average in whole minutes)
+  getPlayTimeByPlayers(rounds) {
+    const groups = new Map();
+    rounds.forEach((r) => {
+      if (!groups.has(r.players)) groups.set(r.players, []);
+      groups.get(r.players).push(r);
+    });
+    return [...groups]
+      .sort((a, b) => a[0] - b[0])
+      .map(([players, list]) => ({
+        players,
+        rounds: list,
+        average: Math.round(
+          list.reduce((sum, r) => sum + r.minutes, 0) / list.length,
+        ),
+      }));
+  }
+
+  // e.g. 54 -> "54min", 73 -> "1h13min", 60 -> "1h"
+  formatShortMinutes(minutes) {
+    if (minutes < 60) return `${minutes}min`;
+    const rest = minutes % 60;
+    return `${Math.floor(minutes / 60)}h${rest ? `${rest.toString().padStart(2, "0")}min` : ""}`;
+  }
+
+  getPlayTimeString(course) {
+    const rounds = this.getPlayTimeRounds(course.course, course.layout);
+    if (!rounds.length) return "";
+    this.playTimes ??= [];
+    const index = this.playTimes.push(this.getPlayTimeByPlayers(rounds)) - 1;
+    // two ways to draw it, to compare them (players across or players down)
+    return `
+      <h5>Spielzeit:</h5>
+      <div class="play-time mb-3" data-play-time-index="${index}">
+        <div class="play-time-variant-label">Variante A: Spieler nach rechts</div>
+        <div class="play-time-chart" data-orientation="players-x"></div>
+        <div class="play-time-variant-label mt-3">Variante B: Spieler nach unten</div>
+        <div class="play-time-chart" data-orientation="players-y"></div>
+        <div style="font-size: 0.75rem;">ein Punkt pro Runde, Ø = Durchschnitt; nur Runden, die zu Ende gespielt wurden</div>
+      </div>`;
+  }
+
+  setupPlayTimeCharts() {
+    const accordion = document.getElementById("coursesAccordion");
+    const renderAll = (root) =>
+      root
+        .querySelectorAll(".play-time-chart")
+        .forEach((chart) => this.renderPlayTime(chart));
+    // Bootstrap makes the section measurable right after this event (see fitScorecardNames)
+    accordion.addEventListener("show.bs.collapse", (e) =>
+      queueMicrotask(() => renderAll(e.target)),
+    );
+    let resizeFrame;
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() =>
+        accordion.querySelectorAll(".collapse.show").forEach(renderAll),
+      );
+    });
+  }
+
+  renderPlayTime(chart) {
+    const width = chart.clientWidth;
+    if (width === 0) return; // course or layout closed
+    const groups =
+      this.playTimes[chart.closest(".play-time").dataset.playTimeIndex];
+    const playersAcross = chart.dataset.orientation === "players-x";
+
+    const SURFACE = "#fff9f3"; // background of the course section
+    const GRID = "#e3dcd3";
+    const DOT = "#6c757d";
+    const AVERAGE = "#212529";
+
+    // the player counts from 1 to the most, so missing ones show as gaps
+    const maxPlayers = Math.max(...groups.map((g) => g.players));
+    const counts = Array.from({ length: maxPlayers }, (_, i) => i + 1);
+    const maxMinutes = Math.max(
+      ...groups.flatMap((g) => g.rounds.map((r) => r.minutes)),
+    );
+    // like the played time of a player: round steps, at most 4, from 0
+    const { step, top } = this.getPlayedTimeScale(maxMinutes);
+    const playersLabel = (n) => `${n} Spieler`; // the same in singular and plural
+
+    let svg;
+    let height;
+    // dots of the same group side by side instead of on top of each other
+    const spread = (i, n, gap) => (i - (n - 1) / 2) * gap;
+    const dotTitle = (r, players) =>
+      `<title>${this.formatDate(r.time)}: ${this.formatShortMinutes(r.minutes)}, ${playersLabel(players)}</title>`;
+
+    if (playersAcross) {
+      // x: number of players (columns), y: minutes from 0 up
+      height = width < 400 ? 190 : 220;
+      const m = { top: 14, right: 12, bottom: 34, left: 44 };
+      const columnWidth = (width - m.left - m.right) / counts.length;
+      const x = (players) => m.left + (players - 0.5) * columnWidth;
+      const y = (minutes) =>
+        m.top + ((top - minutes) * (height - m.top - m.bottom)) / top;
+      svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="play-time-svg" role="img"
+        aria-label="${this.getPlayTimeSummary(groups)}">`;
+      for (let t = 0; t <= top; t += step) {
+        svg += `<line x1="${m.left}" x2="${width - m.right}" y1="${y(t)}" y2="${y(t)}"
+          stroke="${t === 0 ? "#b9b0a5" : GRID}" stroke-width="1" shape-rendering="crispEdges"/>
+          <text x="${m.left - 6}" y="${y(t)}" dy="0.32em" text-anchor="end" class="score-history-tick">${this.formatScaleMinutes(t)}</text>`;
+      }
+      counts.forEach((n) => {
+        svg += `<text x="${x(n)}" y="${height - m.bottom + 16}" text-anchor="middle" class="score-history-tick">${n}</text>`;
+      });
+      svg += `<text x="${(m.left + width - m.right) / 2}" y="${height - 3}" text-anchor="middle" class="score-history-tick">Anzahl Spieler</text>`;
+      const gap = Math.min(
+        11,
+        (columnWidth * 0.6) /
+          Math.max(1, ...groups.map((g) => g.rounds.length - 1)),
+      );
+      groups.forEach(({ players, rounds, average }) => {
+        const cx = x(players);
+        // the average: a short line across the column, its value beside it
+        const half = Math.min(columnWidth * 0.35, 30);
+        svg += `<line x1="${cx - half}" x2="${cx + half}" y1="${y(average)}" y2="${y(average)}" stroke="${AVERAGE}" stroke-width="2" stroke-linecap="round"/>`;
+        rounds.forEach((r, i) => {
+          svg += `<circle cx="${cx + spread(i, rounds.length, gap)}" cy="${y(r.minutes)}" r="4.5" fill="${DOT}" stroke="${SURFACE}" stroke-width="2">${dotTitle(r, players)}</circle>`;
+        });
+        const labelLeft = cx + half + 4 > width - m.right - 60;
+        svg += `<text x="${labelLeft ? cx - half - 4 : cx + half + 4}" y="${y(average)}" dy="0.32em" text-anchor="${labelLeft ? "end" : "start"}" class="score-history-label">Ø ${this.formatShortMinutes(average)}</text>`;
+      });
+    } else {
+      // y: number of players (rows, 1 at the top), x: minutes from 0 to the right
+      const rowHeight = 34;
+      const m = { top: 8, right: 16, bottom: 26, left: 70 };
+      height = m.top + counts.length * rowHeight + m.bottom;
+      const y = (players) => m.top + (players - 0.5) * rowHeight;
+      const x = (minutes) =>
+        m.left + (minutes * (width - m.left - m.right)) / top;
+      svg = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="play-time-svg" role="img"
+        aria-label="${this.getPlayTimeSummary(groups)}">`;
+      for (let t = 0; t <= top; t += step) {
+        svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${m.top}" y2="${height - m.bottom}"
+          stroke="${t === 0 ? "#b9b0a5" : GRID}" stroke-width="1" shape-rendering="crispEdges"/>
+          <text x="${x(t)}" y="${height - 8}" text-anchor="${t === 0 ? "start" : t === top ? "end" : "middle"}" class="score-history-tick">${this.formatScaleMinutes(t)}</text>`;
+      }
+      counts.forEach((n) => {
+        svg += `<text x="${m.left - 8}" y="${y(n)}" dy="0.32em" text-anchor="end" class="score-history-tick">${playersLabel(n)}</text>`;
+      });
+      const gap = Math.min(
+        8,
+        (rowHeight * 0.5) /
+          Math.max(1, ...groups.map((g) => g.rounds.length - 1)),
+      );
+      groups.forEach(({ players, rounds, average }) => {
+        const cy = y(players);
+        const half = rowHeight * 0.38;
+        svg += `<line x1="${x(average)}" x2="${x(average)}" y1="${cy - half}" y2="${cy + half}" stroke="${AVERAGE}" stroke-width="2" stroke-linecap="round"/>`;
+        rounds.forEach((r, i) => {
+          svg += `<circle cx="${x(r.minutes)}" cy="${cy + spread(i, rounds.length, gap)}" r="4.5" fill="${DOT}" stroke="${SURFACE}" stroke-width="2">${dotTitle(r, players)}</circle>`;
+        });
+        // the value of the average right of the rightmost of mark and dots
+        const right = Math.max(average, ...rounds.map((r) => r.minutes));
+        const labelLeft = x(right) + 10 > width - m.right - 60;
+        svg += `<text x="${labelLeft ? x(Math.min(average, ...rounds.map((r) => r.minutes))) - 10 : x(right) + 10}" y="${cy}" dy="0.32em" text-anchor="${labelLeft ? "end" : "start"}" class="score-history-label">Ø ${this.formatShortMinutes(average)}</text>`;
+      });
+    }
+    chart.innerHTML = svg + `</svg>`;
+  }
+
+  // what the chart shows, for screen readers
+  getPlayTimeSummary(groups) {
+    return `Spielzeit pro Runde: ${groups
+      .map(
+        (g) =>
+          `${g.players} Spieler Ø ${this.formatShortMinutes(g.average)} (${g.rounds.length} ${g.rounds.length === 1 ? "Runde" : "Runden"})`,
+      )
+      .join(", ")}`;
+  }
+
+  // ---------------------------------------------------------------------------
   // Score history: line chart of a player's completed rounds on one layout, at the top
   // of that layout in "Letzte Ergebnisse". It is drawn by renderScoreHistory once the
   // layout is opened, because it needs the width it has there.
@@ -3847,6 +4054,7 @@ class StatsTable {
                   </thead>
                   <tbody>${pbRowsString}</tbody>
                 </table>
+                ${this.getPlayTimeString(course)}
                 ${this.getWithLinkButtons(
                   this.getHoleStatsString(course),
                   "btn-outline-secondary",
